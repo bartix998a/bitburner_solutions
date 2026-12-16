@@ -183,8 +183,7 @@ function schedule_hack(ns: NS, target: HackableServer, job: WorkingProcessType,
 // You look if an operation (with subsidiaries) could be started 
 // seing if it fits on a server is as simple as getting the usable server and (start, end) interval
 export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
-  const end = ns.formulas.hacking.weakenTime(target, ns.getPlayer());
-  const scheduled_hacks_initial_len = scheduled_hacks.length;
+  const end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
 
 
   switch (target.state) {
@@ -201,7 +200,7 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
       break;
 
     default:
-      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE, true)) {
+      if (!schedule_hack(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE, true)) {
         return false;
       }
       break;
