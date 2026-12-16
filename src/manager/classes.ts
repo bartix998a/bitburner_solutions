@@ -46,7 +46,7 @@ export class UsableServer implements UsableServer {
     this.ramTimestamps = structuredClone(this.ramTimestampsBackup)
   }
 
-  updateRam(t1: number, t2: number, ram_amount: number) : void {
+  updateRam(t1: number, t2: number, ram_amount: number): void {
     assert(Number.isInteger(t1) && t1 % 50 === 0);
     assert(Number.isInteger(t2) && t2 % 50 === 0);
     assert(Number.isInteger(ram_amount))
@@ -75,7 +75,7 @@ export class UsableServer implements UsableServer {
       .forEach((tx) => tx.ramAvailable -= ram_amount)
   }
 
-  removeOutdated(now: number) : void {
+  removeOutdated(now: number): void {
     this.ramTimestamps = this.ramTimestamps.filter((a) => a.timestamp >= now)
   }
 }
@@ -132,11 +132,11 @@ export class HackableServer implements HackableServer {
     return true;
   }
 
-  addHack(slot: number) : void {
+  addHack(slot: number): void {
     this.plannedHacksToConcat.concat([slot, slot + 50]);
   }
 
-  addStart(slot: number) : void {
+  addStart(slot: number): void {
     this.plannedStartsToConcat.concat([slot, slot + 50]);
   }
 
@@ -152,7 +152,7 @@ export class HackableServer implements HackableServer {
     this.plannedStartsToConcat = [];
   }
 
-  removeOutdated(now: number) : void {
+  removeOutdated(now: number): void {
     this.plannedHacks = this.plannedHacks.filter((a) => a[1] >= now)
     this.plannedStarts = this.plannedStarts.filter((a) => a[1] >= now)
   }
