@@ -8,8 +8,8 @@ function getRandomInt(max: number) {
 let current_time = 0;
 
 export class NSWrapper implements NS {
-  private moneyProportion: number;
-  private activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number]> = [];
+  moneyProportion: number;
+  activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number]> = [];
 
   updateProcesses() : void {
 
