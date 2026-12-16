@@ -120,14 +120,11 @@ export async function manage(ns: NS) :void {
 
     for (let i = 0; i < hackable_servers.length; i++) {
       schedule_operation(ns, hackable_servers[i], usable_servers, scheduled_hacks, now);
-      
-      const now_tmp = Date.now()
-      assert(now_tmp - now < WINDOW_SIZE)
-      await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
     }
 
-    
-
+    const now_tmp = Date.now()
+    assert(now_tmp - now < WINDOW_SIZE / 2)
+    await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
   }
 
 
