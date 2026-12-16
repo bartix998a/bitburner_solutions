@@ -19,3 +19,6 @@ within a safe window.
 Since this happens in regular intervals anyway, for simplicity hacks are scheduled grow_time ahead
 
 TODO: in schedule.ts make sure that [operation]_start and [operation]_end are in fact times guaranteeing that the operations begin and end in the same timeframe
+TODO: fix timestamps
+TODO: fix edge case where process takes slightly less thatn WIDNOW_SIZE to execute
+TODO: flip the order of hack/grow
