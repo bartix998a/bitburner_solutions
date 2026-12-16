@@ -88,10 +88,10 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
 }
 
 /** @param {NS} ns */
-export async function manage(ns: NS, date: DateConstructor) {
+export async function manage(ns: NS) :void {
   const hackale_servers_tmp = new Set<Server>([]);
 
-  let now = date.now();
+  let now = Date.now();
   if (now % WINDOW_SIZE !== 0) {
     await ns.sleep(WINDOW_SIZE - (now % WINDOW_SIZE))
     now = now + WINDOW_SIZE - (now % WINDOW_SIZE);
@@ -121,11 +121,13 @@ export async function manage(ns: NS, date: DateConstructor) {
 
     for (let i = 0; i < hackable_servers.length; i++) {
       schedule_operation(ns, hackable_servers[i], usable_servers, scheduled_hacks, now);
+      
+      const now_tmp = Date.now()
+      assert(now_tmp - now < WINDOW_SIZE)
+      await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
     }
 
-    const now_tmp = Date.now()
-    assert(now_tmp - now < WINDOW_SIZE)
-    await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
+    
 
   }
 
