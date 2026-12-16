@@ -14,7 +14,7 @@ export class DateWrapper implements DateWrapper {
     this.ns = ns;
   }
 
-  now() {
+  now() : number {
     const result = (this.current_time - 1) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
     this.current_time++;
     this.ns.print("Percieved time " + String(result))
