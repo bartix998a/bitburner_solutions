@@ -5,14 +5,16 @@ function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
 
-export type DateWrapper = DateConstructor
 let current_time = 0;
 
-export type NSWrapper = NS
-
-export class NSWrapper implements NSWrapper {
+export class NSWrapper implements NS {
   private moneyProportion: number;
   private activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number]> = [];
+
+  updateProcesses() : void {
+
+    return
+  }
 
   constructor(ns: NS, proportion = 1) {
     Object.assign(this, ns);
@@ -79,16 +81,17 @@ export class NSWrapper implements NSWrapper {
   }
 }
 
-export class DateWrapper implements DateWrapper {
-  ns: NS;
+export class DateWrapper implements DateConstructor {
+  ns: NSWrapper;
 
-  constructor(ns: NS) {
+  constructor(ns: NSWrapper) {
     this.ns = ns;
   }
 
   now() : number {
     const result = (current_time - 1) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
     current_time++;
+    this.ns.updateProcesses();
     this.ns.print("Percieved time " + String(result))
     return result;
   }
