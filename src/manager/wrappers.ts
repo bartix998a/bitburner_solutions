@@ -9,10 +9,15 @@ let current_time = 0;
 
 export class NSWrapper implements NS {
   moneyProportion: number;
-  activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number]> = [];
+  activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number]> = [];
+  hosts : Map<string, Server> = new Map<string, Server>()
 
   updateProcesses() : void {
+    this.activeProcesses
+    .filter((a) => a[1] <= current_time)
+    .forEach((a) => {this.hosts.get(a)?.ramUsed -= 2 * a[5]})
 
+    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
     return
   }
 
@@ -23,6 +28,9 @@ export class NSWrapper implements NS {
     this.getServer = (host? :string) => {
       const server = ns.getServer(host);
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
+      server.ramUsed = 0
+      this.hosts.getOrInsert(host, server);
+
       return server;
     }
 
@@ -31,6 +39,7 @@ export class NSWrapper implements NS {
       return new Promise(() => {return true});
     }
 
+    // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
       ns.print("Creating " + script + " on host " + host);
       ns.print("threads " + String(threadOrOptions))
@@ -40,6 +49,20 @@ export class NSWrapper implements NS {
       let end = 0;
       let effect = 0;
       const server = ns.getServer(host);
+      let host_server : Server;
+      if (this.hosts.has(host)) {
+        host_server = this.hosts.get(host)
+      } else {
+        host_server = ns.getServer(host);
+        host_server.ramUsed = 0;
+
+        if (host_server.moneyMax !== undefined) {
+          host_server.moneyAvailable = host_server.moneyMax
+        }
+      }
+
+      assert(Number.isInteger(threadOrOptions))
+      assert(2 * (host_server.maxRam - host_server.ramUsed) >= threadOrOptions);
 
       assertDefined(server.hackDifficulty);
       assertDefined(server.minDifficulty);
@@ -74,7 +97,9 @@ export class NSWrapper implements NS {
       end = Math.floor(exec_time / WINDOW_SIZE) 
       + (exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1;
 
-      this.activeProcesses.concat([current_time, end, filtered_elements[0], effect])
+      this.activeProcesses.concat([current_time, end, filtered_elements[0], effect, host])
+      
+      assert(this)
 
       return 0;
     }
