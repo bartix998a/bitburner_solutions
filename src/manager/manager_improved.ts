@@ -60,7 +60,6 @@ function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: S
 
 function score_hackable_server(ns: NS, server: Server): HackableServer {
   const host = server.hostname;
-  const amount = 0.8 * ns.getServerMaxMoney(host);
 
   const server_dud = ns.getServer(host);
   server_dud.hackDifficulty = server_dud.minDifficulty;
@@ -75,7 +74,7 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
   // We have 3 attepmts to succeed until the growth cycle concludes, each attempt increases security so maybe less,
   // How much Ram will i use on average, what's the optimal number of threads to put down
   // Potentially, calculate day 0 equivalent by discounting?
-  const growing_threads = ns.formulas.hacking.growThreads(server_dud, player, server_dud.moneyMax!);
+  const growing_threads = ns.formulas.hacking.growThreads(server_dud, player, server_dud.moneyMax);
   const weakening_threads = (ns.hackAnalyzeSecurity(hacking_threads, host) +
     ns.growthAnalyzeSecurity(growing_threads)) / ns.weakenAnalyze(1);
 
