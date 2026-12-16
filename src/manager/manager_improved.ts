@@ -1,5 +1,4 @@
-import { ServerState, HackableServer, WorkingProcessType, UsableServer, WINDOW_SIZE } from "./classes"
-import { assign_port } from "./port"
+import { ServerState, HackableServer, UsableServer, WINDOW_SIZE } from "./classes"
 import { assert, assertDefined } from "../qol"
 import { schedule_operation } from "./schedule"
 
