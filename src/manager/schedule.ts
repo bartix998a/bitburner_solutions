@@ -17,7 +17,7 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
     .reduce((a, b) => a[0] >= b[0] ? b : a, [0, -1])[1]
 
   if (res !== -1) {
-    usable_servers[res].updateRam(t1, t1, ram_used);
+    usable_servers[res].updateRam(t1, t2, ram_used);
   }
 
   return res;
