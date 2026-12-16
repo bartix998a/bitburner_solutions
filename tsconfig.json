@@ -16,11 +16,8 @@
     "strict": true,
     "rootDir": "src/",
     "outDir": "dist/",
-    "baseUrl": "src/",
     "paths": {
-      "/*": [
-        "*"
-      ],
+      "*": ["./src/*"],
       "@ns": [
         "../NetscriptDefinitions.d.ts"
       ]
