@@ -1,0 +1,161 @@
+import { assert, assertDefined } from "../qol"
+
+export const WINDOW_SIZE = 50;
+
+export enum ServerState {
+  SecurityNotPrepared,
+  GrowthNotSetUp,
+  ReadyForCycle
+}
+
+export enum WorkingProcessType {
+  grow = 'grow',
+  hack = 'hack',
+  weaken = 'weaken'
+}
+
+class RamTimestamp {
+  timestamp: number;
+  ramAvailable: number;
+
+  constructor(timestamp: number, ramAvailable: number) {
+    this.timestamp = timestamp;
+    this.ramAvailable = ramAvailable;
+  }
+}
+
+export interface UsableServer extends Server {
+
+}
+
+export class UsableServer implements UsableServer {
+  ramTimestamps: RamTimestamp[];
+  private ramTimestampsBackup: RamTimestamp[];
+
+  constructor(a: Server, timestamp: number) {
+    Object.assign(this, a);
+    this.ramTimestamps = [new RamTimestamp(timestamp, a.maxRam)]
+    this.ramTimestampsBackup = structuredClone(this.ramTimestamps);
+  }
+
+  save(): void {
+    this.ramTimestampsBackup = structuredClone(this.ramTimestamps);
+  }
+
+  restore(): void {
+    this.ramTimestamps = structuredClone(this.ramTimestampsBackup)
+  }
+
+  updateRam(t1: number, t2: number, ram_amount: number) {
+    assert(Number.isInteger(t1) && t1 % 50 === 0);
+    assert(Number.isInteger(t2) && t2 % 50 === 0);
+    assert(Number.isInteger(ram_amount))
+
+    // Can do binsearch, as they are sorted
+    let t1_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t1) + 1;
+    let t2_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t2) + 1;
+
+    let addextra = (tx: number, tx_idx: number) => {
+      if (tx_idx >= this.ramTimestamps.length || this.ramTimestamps[tx_idx].timestamp !== tx) {
+        this.ramTimestamps.concat(new RamTimestamp(tx, this.ramTimestamps[tx_idx - 1].ramAvailable))
+      }
+    }
+
+    addextra(t1, t1_idx)
+    addextra(t2, t2_idx)
+
+    this.ramTimestamps.sort((a, b) => a.timestamp - b.timestamp)
+
+    // these will be the exact positions of relevant timestamps
+    t1_idx--;
+    t2_idx--;
+
+    this.ramTimestamps
+      .slice(t1_idx, t2_idx)
+      .forEach((tx) => tx.ramAvailable -= ram_amount)
+  }
+
+  removeOutdated(now: number) {
+    this.ramTimestamps = this.ramTimestamps.filter((a) => a.timestamp >= now)
+  }
+}
+
+export interface HackableServer extends Server {
+
+}
+
+export class HackableServer implements HackableServer {
+  score: number;
+  hackingThreads: number;
+  growingThreads: number;
+  weakeningThreads: number;
+  state: ServerState;
+  moneyAvailable: number;
+  moneyMax: number;
+  hackDifficulty: number;
+  minDifficulty: number;
+  plannedHacks: Array<[number, number]>;
+  plannedHacksToConcat: Array<[number, number]> = [];
+  plannedStarts: Array<[number, number]>;
+  plannedStartsToConcat: Array<[number, number]> = [];
+
+  constructor(score: number, hacking_threads: number, growing_threads: number,
+    weakening_threads: number, server: Server, state: ServerState) {
+
+    Object.assign(this, server);
+    assertDefined(server.moneyAvailable)
+    this.moneyAvailable = server.moneyAvailable;
+    assertDefined(server.moneyMax)
+    this.moneyMax = server.moneyMax;
+    assertDefined(server.hackDifficulty);
+    this.hackDifficulty = server.hackDifficulty;
+    assertDefined(server.minDifficulty);
+    this.minDifficulty = server.minDifficulty;
+
+    this.score = score;
+    this.hackingThreads = hacking_threads;
+    this.growingThreads = growing_threads;
+    this.weakeningThreads = weakening_threads;
+    this.state = state;
+    // this.workingThreads = new Map<number, WorkingProcessInfo>();
+    this.plannedHacks = new Array<[number, number]>();
+    this.plannedStarts = new Array<[number, number]>();
+  }
+
+  check_slot(end_slot: boolean, ...times: number[]): boolean {
+    for (let i = 0; i < times.length; i++) {
+      if (this.plannedHacks.find((a) => a[0] <= times[i] && times[i] < a[1]) !== undefined ||
+        this.plannedHacksToConcat.find((a) => a[0] <= times[i] && times[i] < a[1]) !== undefined ||
+        (end_slot && this.plannedStarts.find((a) => a[0] <= times[i] && times[i] < a[1]) !== undefined) ||
+        (end_slot && this.plannedStartsToConcat.find((a) => a[0] <= times[i] && times[i] < a[1]) !== undefined)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  addHack(slot: number) {
+    this.plannedHacksToConcat.concat([slot, slot + 50]);
+  }
+
+  addStart(slot: number) {
+    this.plannedStartsToConcat.concat([slot, slot + 50]);
+  }
+
+  update(): void {
+    this.plannedHacks.concat(...this.plannedHacksToConcat).sort();
+    this.plannedStarts.concat(...this.plannedStartsToConcat).sort();
+    this.plannedHacksToConcat = [];
+    this.plannedStartsToConcat = [];
+  }
+
+  restore(): void {
+    this.plannedHacksToConcat = [];
+    this.plannedStartsToConcat = [];
+  }
+
+  removeOutdated(now: number) {
+    this.plannedHacks = this.plannedHacks.filter((a) => a[1] >= now)
+    this.plannedStarts = this.plannedStarts.filter((a) => a[1] >= now)
+  }
+}

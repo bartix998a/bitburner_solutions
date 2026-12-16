@@ -1,0 +1,215 @@
+import { ServerState, HackableServer, WorkingProcessType, UsableServer, WINDOW_SIZE } from "./classes"
+import { assert, assertDefined } from "../qol"
+
+function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableServer[]) {
+  return usable_servers.map((serv: UsableServer) =>
+    Math.min(...serv.ramTimestamps
+      .filter((ts) => t1 - WINDOW_SIZE <= ts.timestamp && ts.timestamp <= t2)
+      .map((ts) => ts.ramAvailable))
+  )
+    .map((ram_count, idx) => [ram_count, idx])
+    .sort((a, b) => a[0] - b[0])
+}
+
+function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], ram_used: number) {
+  const res = minimum_rams_avaiable(t1, t2, usable_servers)
+    .filter((r_count) => r_count[0] >= ram_used)
+    .reduce((a, b) => a[0] >= b[0] ? b : a, [0, -1])[1]
+
+  if (res !== -1) {
+    usable_servers[res].updateRam(t1, t1, ram_used);
+  }
+
+  return res;
+}
+
+function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
+  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, full = false, on_top = false): boolean {
+  assert(end % WINDOW_SIZE === 0)
+
+  let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  start -= (start % WINDOW_SIZE) - WINDOW_SIZE
+
+  if (target.check_slot(false, start) || target.check_slot(true, end)) {
+    return false;
+  }
+
+  const rams_weaken = minimum_rams_avaiable(start, end, usable_servers);
+  let to_assign = (target.hackDifficulty - target.minDifficulty) / ns.formulas.hacking.weakenEffect(1)
+  to_assign = Math.ceil(to_assign)
+  to_assign *= 2
+
+  end -= (end % 50) + 2 * WINDOW_SIZE
+
+  if (full && rams_weaken.map((a) => a[0]).reduce((a, b) => a + b) <= to_assign) {
+    usable_servers.forEach((serv) => serv.restore())
+    target.restore()
+    return false;
+  }
+
+  // TODO: this doens't work on non-splitting
+
+  for (let i = 0; i < rams_weaken.length; i++) {
+    if (rams_weaken[i][0] > 0) {
+      scheduled_hacks.concat([start, usable_servers[rams_weaken[i][1]].hostname,
+        Math.min(rams_weaken[i][0] / 2, to_assign / 2), ["weaken", target.hostname]])
+      usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
+    }
+  }
+  target.addHack(end)
+  target.addStart(start)
+
+  if (on_top) {
+    target.state = ServerState.GrowthNotSetUp;
+  }
+
+  return true;
+}
+
+function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableServer[],
+  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, on_top = false): boolean {
+  assert(end % WINDOW_SIZE === 0)
+  const grow_end = end - WINDOW_SIZE
+  let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer())
+  const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
+
+  if (target.check_slot(false, grow_start) || target.check_slot(true, grow_end)) {
+    return false;
+  }
+
+  const grow_ram = ns.formulas.hacking.growThreads(target, ns.getPlayer(), target.moneyMax) * 2;
+  grow_start -= (grow_start % WINDOW_SIZE) - WINDOW_SIZE
+  const server_to_use = server_to_run(grow_start, grow_end, usable_servers, grow_ram);
+
+  if (server_to_use === -1) {
+    usable_servers.forEach((serv) => serv.restore())
+    target.restore()
+    return false;
+  }
+
+  const prev_dif = target.hackDifficulty
+  target.hackDifficulty = target.minDifficulty + ns.growthAnalyzeSecurity(grow_ram / 2, target.hostname)
+  
+
+  if (!schedule_weaken(ns, target, usable_servers, on_top ? hacks_to_concat : scheduled_hacks, end)) {
+    target.hackDifficulty = prev_dif
+    return false
+  }
+  target.hackDifficulty = prev_dif
+
+  if (on_top) {
+    scheduled_hacks.concat(...hacks_to_concat);
+  }
+
+  scheduled_hacks.concat([grow_start, usable_servers[server_to_use].hostname,
+    grow_ram / 2, ["grow", target.hostname]])
+
+  target.addHack(grow_end)
+  target.addStart(grow_start)
+
+  if (on_top) {
+    target.state = ServerState.ReadyForCycle;
+  }
+
+  return true;
+}
+
+// No end, we assume that we will only schedule hacks that begin instantly
+function schedule_hack(ns: NS, target: HackableServer, job: WorkingProcessType,
+  usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number, on_top = false): boolean {
+  assert(now % WINDOW_SIZE === 0)  
+  let first_weaken_end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  first_weaken_end -= first_weaken_end % WINDOW_SIZE;
+  const hack_end = first_weaken_end - WINDOW_SIZE;
+
+  assert(target.minDifficulty === target.hackDifficulty)
+  assert(target.moneyAvailable === target.moneyMax)
+
+  let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer());
+  hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
+  const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE);
+  const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
+
+  
+
+  if (target.check_slot(false, hack_start) || target.check_slot(true, hack_end)) {
+    return false;
+  }
+
+  const prev_money = target.moneyAvailable
+  target.moneyAvailable = 0.8 * target.moneyMax
+  // this schedules the growth weakens before hacks - 
+  // it probably isn't a problem if weaken prioritises smallest servers but think about it
+  if (!schedule_growth(ns, target, usable_servers,
+    on_top ? hacks_to_concat : scheduled_hacks, grow_cycle_end)) {
+    target.moneyAvailable = prev_money
+    return false
+  }
+  target.moneyAvailable = prev_money
+
+  const target_tmp = ns.getServer(target.hostname)
+  assertDefined(target_tmp.moneyMax)
+  assertDefined(target_tmp.moneyAvailable)
+  target_tmp.moneyAvailable = target_tmp.moneyMax
+  target_tmp.hackDifficulty = target_tmp.minDifficulty
+
+  const hack_ram = 0.2 / ns.formulas.hacking.hackPercent(target_tmp, ns.getPlayer());
+  const server_to_use = server_to_run(hack_start, hack_end, usable_servers, hack_ram);
+
+  if (server_to_use === -1) {
+    usable_servers.forEach((serv) => serv.restore())
+    target.restore()
+    return false
+  }
+
+  if (!schedule_weaken(ns, target, usable_servers,
+    on_top ? hacks_to_concat : scheduled_hacks, first_weaken_end)) {
+    return false;
+  }
+
+  if (on_top) {
+    scheduled_hacks.concat(...hacks_to_concat);
+  }
+
+  scheduled_hacks.concat([hack_start, usable_servers[server_to_use].hostname,
+    hack_ram / 2, ["hack", target.hostname]])
+
+  target.addHack(hack_end)
+  target.addStart(hack_start)
+
+  return true
+}
+
+// You look if an operation (with subsidiaries) could be started 
+// seing if it fits on a server is as simple as getting the usable server and (start, end) interval
+export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
+  const end = ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  const scheduled_hacks_initial_len = scheduled_hacks.length;
+
+
+  switch (target.state) {
+    case ServerState.GrowthNotSetUp:
+      if (!schedule_growth(ns, target, usable_servers, scheduled_hacks, end, true)) {
+        return false;
+      }
+      break;
+
+    case ServerState.SecurityNotPrepared:
+      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end, false, true)) {
+        return false;
+      }
+      break;
+
+    default:
+      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE, true)) {
+        return false;
+      }
+      break;
+  }
+
+  // potencjalnie w złą stronę
+  scheduled_hacks.sort((h1, h2) => h1[0] - h2[0])
+  target.update()
+
+  return true;
+}

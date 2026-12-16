@@ -1,0 +1,21 @@
+For the standard operations:
+- weaken can be split - therefore scheduling weaken operation should prioritize small servers
+- grow should never be split
+- hacks probably shouldn't be split
+
+Spec for scheduler:
+
+We try to consider when the RAM is taken and when it is free on each server, in each milisecond. 
+Schedule hacks grows and weakens, such that:
+- We only work at fixed intervals of time starting from t%50 == 0 and ending at t%50 == 49.
+- We only schedule hacks such that the weakens start immidiately, the remainging scheduled operations follow imidiately.
+- We schedule a hack and reserve a hackable server account for 50*4 = 200 ms
+- Each hack security increase gets counteracted weakens within 50 ms.
+- 100 ms after the scheduled hacks complete, a round of grows should complete.
+- Within 50 ms of the grows, a round of weakens counteracts the growth increase
+- We make sure that none of the runs of either the executions and ends of the hack, grow, weaken are 
+within a safe window.
+
+Since this happens in regular intervals anyway, for simplicity hacks are scheduled grow_time ahead
+
+TODO: in schedule.ts make sure that [operation]_start and [operation]_end are in fact times guaranteeing that the operations begin and end in the same timeframe
