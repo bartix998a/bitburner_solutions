@@ -1,6 +1,8 @@
 import { assert, assertDefined } from "../qol"
 
 export const WINDOW_SIZE = 50;
+export const HACK_PORTION = 0.8;
+
 
 export enum ServerState {
   SecurityNotPrepared,
@@ -24,9 +26,7 @@ class RamTimestamp {
   }
 }
 
-export interface UsableServer extends Server {
-
-}
+export type UsableServer = Server
 
 export class UsableServer implements UsableServer {
   ramTimestamps: RamTimestamp[];
@@ -55,7 +55,7 @@ export class UsableServer implements UsableServer {
     let t1_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t1) + 1;
     let t2_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t2) + 1;
 
-    let addextra = (tx: number, tx_idx: number) => {
+    const addextra = (tx: number, tx_idx: number) => {
       if (tx_idx >= this.ramTimestamps.length || this.ramTimestamps[tx_idx].timestamp !== tx) {
         this.ramTimestamps.concat(new RamTimestamp(tx, this.ramTimestamps[tx_idx - 1].ramAvailable))
       }
@@ -80,9 +80,7 @@ export class UsableServer implements UsableServer {
   }
 }
 
-export interface HackableServer extends Server {
-
-}
+export type HackableServer = Server
 
 export class HackableServer implements HackableServer {
   score: number;
