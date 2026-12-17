@@ -1,5 +1,5 @@
 import { WINDOW_SIZE } from "./classes"
-import { assert, assertDefined } from "/qol";
+import { assert, assertDefined } from "../qol";
 
 function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
@@ -7,7 +7,11 @@ function getRandomInt(max: number) {
 
 let current_time = 0;
 
-export class NSWrapper implements NS {
+export interface NSWrapper extends NS {
+
+}
+
+export class NSWrapper implements NSWrapper {
   moneyProportion: number;
   activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number]> = [];
   hosts : Map<string, Server> = new Map<string, Server>()
@@ -15,7 +19,11 @@ export class NSWrapper implements NS {
   updateProcesses() : void {
     this.activeProcesses
     .filter((a) => a[1] <= current_time)
-    .forEach((a) => {this.hosts.get(a)?.ramUsed -= 2 * a[5]})
+    .forEach((a) => {
+      let tmp = this.hosts.get(a[4]);
+      assertDefined(tmp)
+      tmp.ramUsed -= 2 * a[5]
+    })
 
     this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
     return
@@ -29,7 +37,7 @@ export class NSWrapper implements NS {
       const server = ns.getServer(host);
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
       server.ramUsed = 0
-      this.hosts.getOrInsert(host, server);
+      this.hosts.getOrInsert(server.hostname, server);
 
       return server;
     }
@@ -51,7 +59,9 @@ export class NSWrapper implements NS {
       const server = ns.getServer(host);
       let host_server : Server;
       if (this.hosts.has(host)) {
-        host_server = this.hosts.get(host)
+        const tmp = this.hosts.get(host)
+        assertDefined(tmp)
+        host_server = tmp
       } else {
         host_server = ns.getServer(host);
         host_server.ramUsed = 0;
@@ -61,8 +71,10 @@ export class NSWrapper implements NS {
         }
       }
 
-      assert(Number.isInteger(threadOrOptions))
-      assert(2 * (host_server.maxRam - host_server.ramUsed) >= threadOrOptions);
+      const threads = threadOrOptions ?? 1;
+      assert(typeof threads === "number")
+      assert(Number.isInteger(threads));
+      assert(2 * (host_server.maxRam - host_server.ramUsed) >= threads);
 
       assertDefined(server.hackDifficulty);
       assertDefined(server.minDifficulty);
@@ -73,31 +85,35 @@ export class NSWrapper implements NS {
       server.moneyAvailable = server.moneyMax;
       
 
-      const filtered_elements = args.filter((a) => ["grow", "weaken", 'hack'].indexOf(a) > -1);
+      const filtered_elements = args
+      .map((a) => String(a))
+      .filter((a) => ["grow", "weaken", 'hack'].indexOf(a) > -1);
       
       assert(filtered_elements.length === 1)
+      let element = filtered_elements[0]
+      assert(element === "grow" || element === "weaken" || element === "hack")
 
       switch (filtered_elements[0]) {
         case "grow":
           exec_time = ns.formulas.hacking.growTime(server, ns.getPlayer());
-          effect = ns.formulas.hacking.growPercent(server, threadOrOptions ?? 1, ns.getPlayer());
+          effect = ns.formulas.hacking.growPercent(server, threads, ns.getPlayer());
           break;
 
         case "weaken":
           exec_time = ns.formulas.hacking.weakenTime(server, ns.getPlayer());
-          effect = ns.weakenAnalyze(threadOrOptions ?? 1, ns.getPlayer());
+          effect = ns.weakenAnalyze(threads);
           break;
 
         case "hack":
           exec_time = ns.formulas.hacking.hackTime(server, ns.getPlayer());
-          effect = ns.formulas.hacking.hackPercent(server, threadOrOptions ?? 1, ns.getPlayer());
+          effect = threads * ns.formulas.hacking.hackPercent(server, ns.getPlayer());
           break;
       }
 
       end = Math.floor(exec_time / WINDOW_SIZE) 
-      + (exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1;
-
-      this.activeProcesses.concat([current_time, end, filtered_elements[0], effect, host])
+      + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
+      
+      this.activeProcesses.concat([current_time, end, element, effect, host, threads])
       
       assert(this)
 
