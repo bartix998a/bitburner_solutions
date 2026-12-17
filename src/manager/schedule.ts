@@ -26,8 +26,9 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, full = false, on_top = false): boolean {
   assert(end % WINDOW_SIZE === 0)
+  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
 
-  let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer()) - weaken_offset;
   start -= (start % WINDOW_SIZE) - WINDOW_SIZE
 
   if (target.check_slot(false, start) || target.check_slot(true, end)) {
@@ -56,6 +57,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
       usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
     }
   }
+
   target.addHack(end)
   target.addStart(start)
 
@@ -69,10 +71,12 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, on_top = false): boolean {
   assert(end % WINDOW_SIZE === 0)
-  const grow_end = end - WINDOW_SIZE
+  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const grow_end = end - WINDOW_SIZE - weaken_offset
+  
   let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer())
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
-
+  
   if (target.check_slot(false, grow_start) || target.check_slot(true, grow_end)) {
     return false;
   }
@@ -115,22 +119,22 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 }
 
 // No end, we assume that we will only schedule hacks that begin instantly
-function schedule_hack(ns: NS, target: HackableServer, job: WorkingProcessType,
+function schedule_hack(ns: NS, target: HackableServer,
   usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number, on_top = false): boolean {
-  assert(now % WINDOW_SIZE === 0)  
-  let first_weaken_end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  assert(now % WINDOW_SIZE === 0)
+  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  let first_weaken_end = now;
   first_weaken_end -= first_weaken_end % WINDOW_SIZE;
-  const hack_end = first_weaken_end - WINDOW_SIZE;
-
+  first_weaken_end += weaken_offset;
+  const hack_end = first_weaken_end - weaken_offset - WINDOW_SIZE ;
+  
   assert(target.minDifficulty === target.hackDifficulty)
   assert(target.moneyAvailable === target.moneyMax)
 
   let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer());
   hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
-  const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE);
+  const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE) + 2 * weaken_offset;
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
-
-  
 
   if (target.check_slot(false, hack_start) || target.check_slot(true, hack_end)) {
     return false;
