@@ -48,8 +48,6 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
     return false;
   }
 
-  // TODO: this doens't work on non-splitting
-
   for (let i = 0; i < rams_weaken.length; i++) {
     if (rams_weaken[i][0] > 0) {
       scheduled_hacks.concat([start, usable_servers[rams_weaken[i][1]].hostname,
