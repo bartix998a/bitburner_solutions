@@ -1,20 +1,20 @@
-import _ from 'lodash'
-import * as bitburner from "./NetscriptDefinitions";
+import lodash from 'lodash';
+import * as bitburner from './NetscriptDefinitions';
 
-export { };
+export {};
 
 declare global {
-    const _: typeof _
-    
-    type NS = bitburner.NS
-    type Server = bitburner.Server
+  const _: typeof lodash;
 
-    type AutocompleteConfig = [string, string | number | boolean | string[]][];
+  type NS = bitburner.NS;
+  type Server = bitburner.Server;
+  type ScriptArg = bitburner.ScriptArg;
+  type AutocompleteConfig = [string, string | number | boolean | string[]][];
 
-    interface AutocompleteData {
-        servers: string[],
-        txts: string[],
-        scripts: string[],
-        flags: (config: AutocompleteConfig) => any
-    }
+  interface AutocompleteData {
+    servers: string[];
+    txts: string[];
+    scripts: string[];
+    flags: (config: AutocompleteConfig) => unknown; // 'unknown' is safer than 'any'
+  }
 }
