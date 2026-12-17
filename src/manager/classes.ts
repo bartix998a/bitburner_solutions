@@ -26,7 +26,9 @@ class RamTimestamp {
   }
 }
 
-export type UsableServer = Server
+export interface UsableServer extends Server {
+  ramTimestamps: RamTimestamp[];
+}
 
 export class UsableServer implements UsableServer {
   ramTimestamps: RamTimestamp[];
@@ -80,7 +82,22 @@ export class UsableServer implements UsableServer {
   }
 }
 
-export type HackableServer = Server
+export interface HackableServer extends Server {
+  score: number;
+  hackingThreads: number;
+  growingThreads: number;
+  weakeningThreads: number;
+  state: ServerState;
+  moneyAvailable: number;
+  moneyMax: number;
+  hackDifficulty: number;
+  minDifficulty: number;
+  plannedHacks: Array<[number, number]>;
+  plannedHacksToConcat: Array<[number, number]>;
+  plannedStarts: Array<[number, number]>;
+  plannedStartsToConcat: Array<[number, number]>;
+
+}
 
 export class HackableServer implements HackableServer {
   score: number;
