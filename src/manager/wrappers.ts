@@ -122,7 +122,11 @@ export class NSWrapper implements NSWrapper {
   }
 }
 
-export class DateWrapper implements DateConstructor {
+export interface DateWrapper extends DateConstructor {
+  ns: NSWrapper;
+}
+
+export class DateWrapper implements DateWrapper {
   ns: NSWrapper;
 
   constructor(ns: NSWrapper) {
