@@ -47,7 +47,12 @@ export class UsableServer implements UsableServer {
   restore(): void {
     this.ramTimestamps = structuredClone(this.ramTimestampsBackup)
   }
-
+  /**
+   * Reserves RAM startign in window t1 ending at window t2, (interval [t1,t2)]).
+   * @param t1 - start time
+   * @param t2 - end time 
+   * @param ram_amount - amount of ram to be reserved
+   */
   updateRam(t1: number, t2: number, ram_amount: number) : void {
     assert(Number.isInteger(t1) && t1 % 50 === 0);
     assert(Number.isInteger(t2) && t2 % 50 === 0);
