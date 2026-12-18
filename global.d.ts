@@ -9,6 +9,7 @@ declare global {
   type NS = bitburner.NS;
   type Server = bitburner.Server;
   type ScriptArg = bitburner.ScriptArg;
+  type RunOptions = bitburner.RunOptions
   type AutocompleteConfig = [string, string | number | boolean | string[]][];
 
   interface AutocompleteData {
