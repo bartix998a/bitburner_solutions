@@ -34,6 +34,7 @@ export class NSWrapper implements NSWrapper {
     this.moneyProportion = proportion
 
     this.getServer = (host? :string) => {
+      ns.print("Getting " + host)
       const server = ns.getServer(host);
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
       server.ramUsed = 0
