@@ -107,7 +107,6 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
 
 
   while (true) {
-    ns.print("loop")
     now = date.now();
     now -= now % WINDOW_SIZE;
 
