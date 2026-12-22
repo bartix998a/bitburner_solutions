@@ -4,8 +4,6 @@ import * as bitburner from './NetscriptDefinitions';
 export {};
 
 declare global {
-  const _: typeof lodash;
-
   type NS = bitburner.NS;
   type Server = bitburner.Server;
   type ScriptArg = bitburner.ScriptArg;
