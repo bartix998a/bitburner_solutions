@@ -87,7 +87,7 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
 }
 
 /** @param {NS} ns */
-export async function manage(ns: NS) :void {
+export async function manage(ns: NS) :Promise<void> {
   const hackale_servers_tmp = new Set<Server>([]);
 
   let now = Date.now();
