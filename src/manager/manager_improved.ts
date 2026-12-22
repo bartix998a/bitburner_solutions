@@ -38,7 +38,7 @@ function map_help(ns: NS, target_server: Server) {
 /** @param {NS} ns */
 function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: Set<Server>, visited: Array<Server>) {
   const hosts = ns.scan(node.hostname);
-  visited.concat(node);
+  visited.push(node);
 
   const current = map_help(ns, node);
 
