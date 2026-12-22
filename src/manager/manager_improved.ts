@@ -105,7 +105,6 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   let hackable_servers = Array.from(hackale_servers_tmp).map((a: Server) => score_hackable_server(ns, a))
   hackable_servers = hackable_servers.sort((a, b) => b.score - a.score);
   let scheduled_hacks: [number, string, number, ScriptArg[]][] = [];
-  return
 
 
   while (true) {
