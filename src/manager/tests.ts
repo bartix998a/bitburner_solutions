@@ -2,5 +2,7 @@ import { DateWrapper, NSWrapper } from "./wrappers"
 import { manage } from "./manager_improved"
 
 export async function main(ns: NS) {
-  manage(new NSWrapper(ns), new DateWrapper(ns))
+  const ns_wrapper = new NSWrapper(ns)
+  Date = new DateWrapper(ns_wrapper)
+  manage(ns_wrapper)
 }
