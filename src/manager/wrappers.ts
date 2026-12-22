@@ -115,8 +115,6 @@ export class NSWrapper implements NSWrapper {
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
       
       this.activeProcesses.concat([current_time, end, element, effect, host, threads])
-      
-      assert(this)
 
       return 0;
     }
@@ -135,7 +133,7 @@ export class DateWrapper implements DateWrapper {
   }
 
   now() : number {
-    const result = (current_time - 1) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
+    const result = (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
     current_time++;
     this.ns.updateProcesses();
     this.ns.print("Percieved time " + String(result))
