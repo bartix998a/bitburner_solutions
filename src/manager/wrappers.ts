@@ -33,13 +33,16 @@ export class NSWrapper implements NSWrapper {
     Object.assign(this, ns);
     this.moneyProportion = proportion
 
+    /** 
+     * @param host - the hostname of the server object shich should be returned. 
+     * @returns Server object with hostname. Guaranteed to be a deep copy of the object monitored inside NSWrapper
+    */
     this.getServer = (host? :string) => {
       ns.print("Getting " + host)
-      const server = ns.getServer(host);
+      let server = ns.getServer(host);
+      server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
       server.ramUsed = 0
-      this.hosts.getOrInsert(server.hostname, server);
-
       return server;
     }
 
@@ -129,6 +132,7 @@ export class DateWrapper implements DateWrapper {
   ns: NSWrapper;
 
   constructor(ns: NSWrapper) {
+    current_time = 0;
     this.ns = ns;
   }
 

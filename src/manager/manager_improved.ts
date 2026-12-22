@@ -36,9 +36,9 @@ function map_help(ns: NS, target_server: Server) {
 }
 
 /** @param {NS} ns */
-function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: Set<Server>, visited = new Set([node])) {
+function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: Set<Server>, visited: Array<Server>) {
   const hosts = ns.scan(node.hostname);
-  visited.add(node);
+  visited.concat(node);
 
   const current = map_help(ns, node);
 
@@ -52,8 +52,8 @@ function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: S
   }
 
   for (let i = 0; i < hosts.length; i++) {
-    if (!visited.has(ns.getServer(hosts[i]))) {
-      map_servers(ns, ns.getServer(hosts[i]), root_access, visited);
+    if (!visited.find((a) => hosts[i] == a.hostname)) {
+      map_servers(ns, structuredClone(ns.getServer(hosts[i])), root_access, hackable, visited);
     }
   }
   return root_access;
@@ -62,7 +62,7 @@ function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: S
 function score_hackable_server(ns: NS, server: Server): HackableServer {
   const host = server.hostname;
 
-  const server_dud = ns.getServer(host);
+  const server_dud = structuredClone(ns.getServer(host));
   server_dud.hackDifficulty = server_dud.minDifficulty;
   assertDefined(server_dud.moneyMax)
   server_dud.moneyAvailable = server_dud.moneyMax
@@ -90,20 +90,22 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
 /** @param {NS} ns */
 export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   const hackale_servers_tmp = new Set<Server>([]);
+  const usable_servers_tmp = new Set<Server>([])
 
   let now = date.now();
   if (now % WINDOW_SIZE !== 0) {
     await ns.sleep(WINDOW_SIZE - (now % WINDOW_SIZE))
     now = now + WINDOW_SIZE - (now % WINDOW_SIZE);
   }
-
-  const usable_servers: UsableServer[] = Array.from(
-    map_servers(ns, ns.getServer("home"), new Set<Server>([]), hackale_servers_tmp))
+  
+  map_servers(ns, ns.getServer("home"), usable_servers_tmp, hackale_servers_tmp, [])
+  const usable_servers: UsableServer[] = Array.from(usable_servers_tmp)
     .map((a: Server) => new UsableServer(a, now));
 
   let hackable_servers = Array.from(hackale_servers_tmp).map((a: Server) => score_hackable_server(ns, a))
   hackable_servers = hackable_servers.sort((a, b) => b.score - a.score);
   let scheduled_hacks: [number, string, number, ScriptArg[]][] = [];
+  return
 
 
   while (true) {

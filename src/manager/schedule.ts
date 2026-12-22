@@ -154,7 +154,7 @@ function schedule_hack(ns: NS, target: HackableServer,
   }
   target.moneyAvailable = prev_money
 
-  const target_tmp = ns.getServer(target.hostname)
+  const target_tmp = structuredClone(ns.getServer(target.hostname))
   assertDefined(target_tmp.moneyMax)
   assertDefined(target_tmp.moneyAvailable)
   target_tmp.moneyAvailable = target_tmp.moneyMax
