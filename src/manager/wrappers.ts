@@ -45,7 +45,7 @@ export class NSWrapper implements NSWrapper {
 
     this.sleep = (millis?) => {
       ns.print("sleeping " + (String(millis) ?? "0"))
-      return new Promise(() => {return true});
+      return Promise.resolve(true);
     }
 
     // We assume that we only call 2GB scripts, may redo for some other testing setups
