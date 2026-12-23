@@ -178,8 +178,6 @@ export class DateWrapper implements DateWrapper {
   }
 
   now() : number {
-
-    // The number is arbitrary and exists to make sure test isn't an infinite loop
     if(current_time >= this.limit) {
       throw new Error('Forceful shutdown to avoid infinite loop')
     }
