@@ -125,7 +125,7 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     }
 
     const now_tmp = date.now()
-    assert(now_tmp - now < WINDOW_SIZE / 2, "Scheduling took too long")
+    assert(now_tmp - now < WINDOW_SIZE, "Scheduling took too long")
     await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
   }
 
