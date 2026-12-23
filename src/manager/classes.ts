@@ -40,10 +40,17 @@ export class UsableServer implements UsableServer {
     this.ramTimestampsBackup = structuredClone(this.ramTimestamps);
   }
 
-  save(): void {
+  /**
+   * When it's called `restore` restores to current state untill anothe `update` is called.
+   */
+  update(): void {
     this.ramTimestampsBackup = structuredClone(this.ramTimestamps);
   }
 
+  /**
+   * Stops tracking hacks after the current time slot
+   * @param now current time slot
+   */
   restore(): void {
     this.ramTimestamps = structuredClone(this.ramTimestampsBackup)
   }
@@ -82,6 +89,10 @@ export class UsableServer implements UsableServer {
       .forEach((tx) => tx.ramAvailable -= ram_amount)
   }
 
+  /**
+   * Remove timestamps that start after the time window pointed to by `now`
+   * @param now the time window
+   */
   removeOutdated(now: number) : void {
     this.ramTimestamps = this.ramTimestamps.filter((a) => a.timestamp >= now)
   }
@@ -97,10 +108,10 @@ export interface HackableServer extends Server {
   moneyMax: number;
   hackDifficulty: number;
   minDifficulty: number;
-  plannedHacks: Array<[number, number]>;
-  plannedHacksToConcat: Array<[number, number]>;
-  plannedStarts: Array<[number, number]>;
-  plannedStartsToConcat: Array<[number, number]>;
+  plannedHacks: Array<[start: number, end: number]>;
+  plannedHacksToConcat: Array<[start: number, end: number]>;
+  plannedStarts: Array<[start: number, end: number]>;
+  plannedStartsToConcat: Array<[start: number, end: number]>;
 
 }
 
@@ -114,10 +125,10 @@ export class HackableServer implements HackableServer {
   moneyMax: number;
   hackDifficulty: number;
   minDifficulty: number;
-  plannedHacks: Array<[number, number]>;
-  plannedHacksToConcat: Array<[number, number]> = [];
-  plannedStarts: Array<[number, number]>;
-  plannedStartsToConcat: Array<[number, number]> = [];
+  plannedHacks: Array<[start: number, end: number]>;
+  plannedHacksToConcat: Array<[start: number, end: number]> = [];
+  plannedStarts: Array<[start: number, end: number]>;
+  plannedStartsToConcat: Array<[start: number, end: number]> = [];
 
   constructor(score: number, hacking_threads: number, growing_threads: number,
     weakening_threads: number, server: Server, state: ServerState) {
@@ -142,6 +153,14 @@ export class HackableServer implements HackableServer {
     this.plannedStarts = new Array<[number, number]>();
   }
 
+
+  /**
+   * Checks if a hack end or start slot is available (if at the pointed slot the difficulty is minimal, money is maximal 
+   * and if it's an end slot, no ther processes reserved the slot) 
+   * @param end_slot true if the slot checked is an end slot
+   * @param times times for which to check
+   * @returns boolean indicating if the slot is available
+   */
   check_slot(end_slot: boolean, ...times: number[]): boolean {
     for (let i = 0; i < times.length; i++) {
       if (this.plannedHacks.find((a) => a[0] <= times[i] && times[i] < a[1]) !== undefined ||
@@ -154,14 +173,25 @@ export class HackableServer implements HackableServer {
     return true;
   }
 
+  /**
+   * Reserves a hack slot starting at a time pointed to by `slot`
+   * @param slot the slot start time
+   */
   addHack(slot: number) : void {
-    this.plannedHacksToConcat.concat([slot, slot + 50]);
+    this.plannedHacksToConcat.concat([slot, slot + WINDOW_SIZE]);
   }
 
+  /**
+   * Reserves a start slot starting at a time pointed to by `slot`
+   * @param slot the slot start time
+   */
   addStart(slot: number) : void {
-    this.plannedStartsToConcat.concat([slot, slot + 50]);
+    this.plannedStartsToConcat.concat([slot, slot + WINDOW_SIZE]);
   }
 
+  /**
+   * When it's called `restore` restores to current state untill anothe `update` is called.
+   */
   update(): void {
     this.plannedHacks.concat(...this.plannedHacksToConcat).sort();
     this.plannedStarts.concat(...this.plannedStartsToConcat).sort();
@@ -169,11 +199,18 @@ export class HackableServer implements HackableServer {
     this.plannedStartsToConcat = [];
   }
 
+  /**
+   * Restores to the last update.
+   */
   restore(): void {
     this.plannedHacksToConcat = [];
     this.plannedStartsToConcat = [];
   }
 
+  /**
+   * Stops tracking hacks after the current time slot
+   * @param now current time slot
+   */
   removeOutdated(now: number) : void {
     this.plannedHacks = this.plannedHacks.filter((a) => a[1] >= now)
     this.plannedStarts = this.plannedStarts.filter((a) => a[1] >= now)
