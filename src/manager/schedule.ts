@@ -190,24 +190,25 @@ function schedule_hack(ns: NS, target: HackableServer,
 // You look if an operation (with subsidiaries) could be started 
 // seing if it fits on a server is as simple as getting the usable server and (start, end) interval
 export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
-  const end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
+  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const end = now + WINDOW_SIZE * Math.floor(ns.formulas.hacking.weakenTime(target, ns.getPlayer()));
 
 
   switch (target.state) {
     case ServerState.GrowthNotSetUp:
-      if (!schedule_growth(ns, target, usable_servers, scheduled_hacks, end, true)) {
+      if (!schedule_growth(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, true)) {
         return false;
       }
       break;
 
     case ServerState.SecurityNotPrepared:
-      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end, false, true)) {
+      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, false, true)) {
         return false;
       }
       break;
 
     default:
-      if (!schedule_hack(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE, true)) {
+      if (!schedule_hack(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE + 2 * weaken_offset, true)) {
         return false;
       }
       break;
