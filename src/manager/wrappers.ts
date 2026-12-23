@@ -15,6 +15,7 @@ export class NSWrapper implements NSWrapper {
   moneyProportion: number;
   activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number]> = [];
   hosts : Map<string, Server> = new Map<string, Server>()
+  disabled: Set<string> = new Set();
 
   updateProcesses() : void {
     this.activeProcesses
@@ -33,12 +34,18 @@ export class NSWrapper implements NSWrapper {
     Object.assign(this, ns);
     this.moneyProportion = proportion
 
+    this.disableLog = (fn) => {
+      this.disabled.add(fn)
+    }
+
     /** 
      * @param host - the hostname of the server object shich should be returned. 
      * @returns Server object with hostname. Guaranteed to be a deep copy of the object monitored inside NSWrapper
     */
     this.getServer = (host? :string) => {
-      ns.print("Getting " + host)
+      if (!this.disabled.has('getServer')) {
+        ns.print("getServer: Getting " + host)
+      }
       let server = ns.getServer(host);
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
