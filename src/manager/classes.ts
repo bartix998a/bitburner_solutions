@@ -71,7 +71,7 @@ export class UsableServer implements UsableServer {
 
     const addextra = (tx: number, tx_idx: number) => {
       if (tx_idx >= this.ramTimestamps.length || this.ramTimestamps[tx_idx].timestamp !== tx) {
-        this.ramTimestamps.concat(new RamTimestamp(tx, this.ramTimestamps[tx_idx - 1].ramAvailable))
+        this.ramTimestamps.push(new RamTimestamp(tx, this.ramTimestamps[tx_idx - 1].ramAvailable))
       }
     }
 
@@ -178,7 +178,7 @@ export class HackableServer implements HackableServer {
    * @param slot the slot start time
    */
   addHack(slot: number) : void {
-    this.plannedHacksToConcat.concat([slot, slot + WINDOW_SIZE]);
+    this.plannedHacksToConcat.push([slot, slot + WINDOW_SIZE]);
   }
 
   /**
@@ -186,15 +186,17 @@ export class HackableServer implements HackableServer {
    * @param slot the slot start time
    */
   addStart(slot: number) : void {
-    this.plannedStartsToConcat.concat([slot, slot + WINDOW_SIZE]);
+    this.plannedStartsToConcat.push([slot, slot + WINDOW_SIZE]);
   }
 
   /**
    * When it's called `restore` restores to current state untill anothe `update` is called.
    */
   update(): void {
-    this.plannedHacks.concat(...this.plannedHacksToConcat).sort();
-    this.plannedStarts.concat(...this.plannedStartsToConcat).sort();
+    this.plannedHacks.push(...this.plannedHacksToConcat);
+    this.plannedStarts.push(...this.plannedStartsToConcat);
+    this.plannedHacks.sort();
+    this.plannedStarts.sort();
     this.plannedHacksToConcat = [];
     this.plannedStartsToConcat = [];
   }
