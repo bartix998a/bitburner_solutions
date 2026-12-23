@@ -148,6 +148,12 @@ export class DateWrapper implements DateWrapper {
   }
 
   now() : number {
+
+    // The number is arbitrary and exists to make sure test isn't an infinite loop
+    if(current_time >= 10000) {
+      throw new Error('Forceful shutdown to avoid infinite loop')
+    }
+
     const result = (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
     current_time++;
     this.ns.updateProcesses();
