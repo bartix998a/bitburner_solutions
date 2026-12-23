@@ -76,7 +76,7 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer()) - grow_offset
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
-  if (target.check_slot(false, grow_start) || target.check_slot(true, grow_end) ||
+  if (!target.check_slot(false, grow_start) || !target.check_slot(true, grow_end) ||
     (grow_offset !== 0 && target.check_slot(true, grow_end - 1))) {
     return false;
   }
@@ -140,7 +140,7 @@ function schedule_hack(ns: NS, target: HackableServer,
   const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE) + 2 * weaken_offset + grow_offset;
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
-  if (target.check_slot(false, hack_start) || target.check_slot(true, hack_end) ||
+  if (!target.check_slot(false, hack_start) || !target.check_slot(true, hack_end) ||
     (hack_offset !== 0 && target.check_slot(true, hack_end - 1))) {
     return false;
   }
