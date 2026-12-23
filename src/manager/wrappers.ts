@@ -25,7 +25,8 @@ export class NSWrapper implements NSWrapper {
       let target = this.hosts.get(a[6]);
 
       assertDefined(host)
-      host.ramUsed -= 2 * a[5]
+      assert(host.ramUsed >= 0, `Too much ram assigned to host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
+      host.ramUsed += 2 * a[5]
 
       assertDefined(target)
       assertDefined(target.hackDifficulty)
@@ -74,7 +75,6 @@ export class NSWrapper implements NSWrapper {
       let server = ns.getServer(host);
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
-      server.ramUsed = 0
       return server;
     }
 
@@ -114,7 +114,8 @@ export class NSWrapper implements NSWrapper {
       const threads = threadOrOptions ?? 1;
       assert(typeof threads === "number")
       assert(Number.isInteger(threads));
-      assert(2 * (host_server.maxRam - host_server.ramUsed) >= threads);
+      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2);
+      host_server.ramUsed += 2 * threads
 
       assertDefined(server.hackDifficulty);
       assertDefined(server.minDifficulty);
