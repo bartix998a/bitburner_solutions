@@ -197,14 +197,14 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
 
 
   switch (target.state) {
-    case ServerState.GrowthNotSetUp:
-      if (!schedule_growth(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, true)) {
+    case ServerState.SecurityNotPrepared:
+      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, false, true)) {
         return false;
       }
       break;
 
-    case ServerState.SecurityNotPrepared:
-      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, false, true)) {
+    case ServerState.GrowthNotSetUp:
+      if (!schedule_growth(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, true)) {
         return false;
       }
       break;
