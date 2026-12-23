@@ -87,7 +87,11 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
   return new HackableServer(score, hacking_threads, growing_threads, weakening_threads, server, ServerState.SecurityNotPrepared);
 }
 
-/** @param {NS} ns */
+/** 
+ * Runs the loop for managing the hacks.
+ * @param {NS} ns 
+ * @param {DateConstructor} date `Date` for normal use. May use another DateConstructor for testing. uses only the function `now`.
+ * */
 export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   const hackale_servers_tmp = new Set<Server>([]);
   const usable_servers_tmp = new Set<Server>([])
@@ -104,7 +108,7 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
 
   let hackable_servers = Array.from(hackale_servers_tmp).map((a: Server) => score_hackable_server(ns, a))
   hackable_servers = hackable_servers.sort((a, b) => b.score - a.score);
-  let scheduled_hacks: [number, string, number, ScriptArg[]][] = [];
+  let scheduled_hacks: [start_time: number, host: string, threads: number, args: ScriptArg[]][] = [];
 
 
   while (true) {
