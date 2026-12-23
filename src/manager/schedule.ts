@@ -31,7 +31,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
   let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer()) - weaken_offset;
   start -= (start % WINDOW_SIZE) - WINDOW_SIZE
 
-  if (target.check_slot(false, start) || target.check_slot(true, end)) {
+  if (!target.check_slot(false, start) || !target.check_slot(true, end)) {
     return false;
   }
 
