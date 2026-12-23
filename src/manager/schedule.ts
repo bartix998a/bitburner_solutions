@@ -25,7 +25,7 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
 
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, full = false, on_top = false): boolean {
-  assert(end % WINDOW_SIZE === 0)
+  assert(end % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling weaken")
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
 
   let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer()) - weaken_offset;
@@ -68,7 +68,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
 function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, on_top = false): boolean {
-  assert(end % WINDOW_SIZE === 0)
+  assert(end % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling growth")
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const grow_offset = ns.formulas.hacking.growTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const grow_end = end - WINDOW_SIZE - weaken_offset
@@ -121,7 +121,7 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 // No end, we assume that we will only schedule hacks that begin instantly
 function schedule_hack(ns: NS, target: HackableServer,
   usable_servers: UsableServer[], scheduled_hacks: [start: number, hostname: string, no_threads: number, script_Args: ScriptArg[]][], now: number, on_top = false): boolean {
-  assert(now % WINDOW_SIZE === 0)
+  assert(now % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling hack")
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const grow_offset = ns.formulas.hacking.growTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const hack_offset = ns.formulas.hacking.hackTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
@@ -130,8 +130,8 @@ function schedule_hack(ns: NS, target: HackableServer,
   first_weaken_end += weaken_offset;
   const hack_end = first_weaken_end - weaken_offset - WINDOW_SIZE;
 
-  assert(target.minDifficulty === target.hackDifficulty)
-  assert(target.moneyAvailable === target.moneyMax)
+  assert(target.minDifficulty === target.hackDifficulty, "Target not set to correct difficulty")
+  assert(target.moneyAvailable === target.moneyMax, "Target not set to correct value")
 
   let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer()) - hack_offset;
   hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
@@ -155,8 +155,8 @@ function schedule_hack(ns: NS, target: HackableServer,
   target.moneyAvailable = prev_money
 
   const target_tmp = structuredClone(ns.getServer(target.hostname))
-  assertDefined(target_tmp.moneyMax)
-  assertDefined(target_tmp.moneyAvailable)
+  assertDefined(target_tmp.moneyMax, "Server not hackable - money max undefined")
+  assertDefined(target_tmp.moneyAvailable, "Server not hackable - money avaialbe undefined")
   target_tmp.moneyAvailable = target_tmp.moneyMax
   target_tmp.hackDifficulty = target_tmp.minDifficulty
 
