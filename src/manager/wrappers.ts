@@ -58,7 +58,7 @@ export class NSWrapper implements NSWrapper {
       if (!this.disabled.has('sleep')) {
         ns.print("sleep: sleeping " + (String(millis) ?? "0"))
       }
-      current_time += Math.floor((millis ?? 0) / WINDOW_SIZE)
+      current_time += Math.floor((millis ?? 0) / (WINDOW_SIZE / 2))
       return Promise.resolve(true);
     }
 
