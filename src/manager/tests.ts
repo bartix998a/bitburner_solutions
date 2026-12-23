@@ -8,8 +8,11 @@ export async function main(ns: NS) {
   ns.disableLog('relaysmtp')
   ns.disableLog('ftpcrack')
   ns.disableLog('httpworm')
+  ns.disableLog('scan')
+  ns.disableLog('getHackingLevel')
   const ns_wrapper = new NSWrapper(ns)
-  let tmp = new DateWrapper(ns_wrapper)
+  let tmp = new DateWrapper(ns_wrapper, 3)
   ns_wrapper.disableLog('getServer')
+  ns_wrapper.disableLog('sleep')
   await manage(ns_wrapper, tmp)
 }
