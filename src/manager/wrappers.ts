@@ -45,7 +45,7 @@ export class NSWrapper implements NSWrapper {
     */
     this.getServer = (host? :string) => {
       if (!this.disabled.has('getServer')) {
-        ns.print("getServer: Getting " + host)
+        ns.print(`getServer: Getting ${host}`)
       }
       let server = ns.getServer(host);
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
@@ -56,7 +56,7 @@ export class NSWrapper implements NSWrapper {
 
     this.sleep = (millis?) => {
       if (!this.disabled.has('sleep')) {
-        ns.print("sleep: sleeping " + (String(millis) ?? "0"))
+        ns.print(`sleep: sleeping ${millis ?? 0}`)
       }
       current_time += Math.floor((millis ?? 0) / (WINDOW_SIZE / 2))
       return Promise.resolve(true);
@@ -64,9 +64,9 @@ export class NSWrapper implements NSWrapper {
 
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
-      ns.print("Creating " + script + " on host " + host);
-      ns.print("threads " + String(threadOrOptions))
-      ns.print("Args " + args.map((a) => String(a)).reduce((a,b) => a + " " + b))
+      ns.print(`exec: Creating  ${script} on host ${host}`);
+      ns.print(`exec: threads ${threadOrOptions}`)
+      ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
 
       let exec_time = 0;
       let end = 0;
@@ -157,7 +157,7 @@ export class DateWrapper implements DateWrapper {
     const result = (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
     current_time++;
     this.ns.updateProcesses();
-    this.ns.print("Percieved time " + String(result))
+    this.ns.print("now: Percieved time " + String(result))
     return result;
   }
 }

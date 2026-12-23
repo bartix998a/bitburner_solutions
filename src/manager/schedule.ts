@@ -25,7 +25,7 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
 
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, full = false, on_top = false): boolean {
-  assert(end % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling weaken")
+  assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling weaken, endtime: ${end}`)
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
 
   let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer()) - weaken_offset;
@@ -68,7 +68,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
 function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, on_top = false): boolean {
-  assert(end % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling growth")
+  assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling growth, endtime: ${end}`)
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const grow_offset = ns.formulas.hacking.growTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
   const grow_end = end - WINDOW_SIZE - weaken_offset
@@ -130,8 +130,10 @@ function schedule_hack(ns: NS, target: HackableServer,
   first_weaken_end += weaken_offset;
   const hack_end = first_weaken_end - weaken_offset - WINDOW_SIZE;
 
-  assert(target.minDifficulty === target.hackDifficulty, "Target not set to correct difficulty")
-  assert(target.moneyAvailable === target.moneyMax, "Target not set to correct value")
+  assert(target.minDifficulty === target.hackDifficulty, `${target.hostname} not set to correct difficulty, current 
+    difficulty ${target.hackDifficulty} minimum ${target.minDifficulty}`)
+  assert(target.moneyAvailable === target.moneyMax, `${target.hostname} not set to correct value, current 
+    value ${target.moneyAvailable} maxiumum ${target.moneyMax}`)
 
   let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer()) - hack_offset;
   hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
