@@ -112,9 +112,10 @@ export class NSWrapper implements NSWrapper {
       }
 
       const threads = threadOrOptions ?? 1;
-      assert(typeof threads === "number")
-      assert(Number.isInteger(threads));
-      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2);
+      assert(typeof threads === "number", `threas not a number`)
+      assert(Number.isInteger(threads), `number of threads specified ${threads} not an integer`);
+      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Not enough ram on host 
+      ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads`);
       host_server.ramUsed += 2 * threads
 
       assertDefined(server.hackDifficulty);
@@ -130,7 +131,7 @@ export class NSWrapper implements NSWrapper {
       .map((a) => String(a))
       .filter((a) => ["grow", "weaken", 'hack'].indexOf(a) > -1);
       
-      assert(filtered_elements.length === 1)
+      assert(filtered_elements.length === 1, `Wrong options setting`)
       let element = filtered_elements[0]
       assert(element === "grow" || element === "weaken" || element === "hack")
 
