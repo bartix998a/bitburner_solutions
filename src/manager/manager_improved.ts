@@ -64,7 +64,7 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
 
   const server_dud = structuredClone(ns.getServer(host));
   server_dud.hackDifficulty = server_dud.minDifficulty;
-  assertDefined(server_dud.moneyMax)
+  assertDefined(server_dud.moneyMax, "serverDud impossible to score")
   server_dud.moneyAvailable = server_dud.moneyMax
 
   const player = ns.getPlayer()
@@ -125,7 +125,7 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     }
 
     const now_tmp = date.now()
-    assert(now_tmp - now < WINDOW_SIZE / 2)
+    assert(now_tmp - now < WINDOW_SIZE / 2, "Scheduling took too long")
     await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))
   }
 
