@@ -36,6 +36,7 @@ export class NSWrapper implements NSWrapper {
 
     this.disableLog = (fn) => {
       this.disabled.add(fn)
+      ns.disableLog(fn)
     }
 
     /** 
