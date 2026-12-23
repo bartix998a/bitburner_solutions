@@ -169,16 +169,18 @@ export interface DateWrapper extends DateConstructor {
 
 export class DateWrapper implements DateWrapper {
   ns: NSWrapper;
+  limit: number;
 
-  constructor(ns: NSWrapper) {
+  constructor(ns: NSWrapper, limit = 10000) {
     current_time = 0;
     this.ns = ns;
+    this.limit = limit
   }
 
   now() : number {
 
     // The number is arbitrary and exists to make sure test isn't an infinite loop
-    if(current_time >= 10000) {
+    if(current_time >= this.limit) {
       throw new Error('Forceful shutdown to avoid infinite loop')
     }
 
