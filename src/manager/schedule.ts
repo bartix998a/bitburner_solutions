@@ -49,10 +49,16 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
   }
 
   for (let i = 0; i < rams_weaken.length; i++) {
+    if (to_assign === 0) { 
+      break
+    }
+
     if (rams_weaken[i][0] > 0) {
       scheduled_hacks.push([start, usable_servers[rams_weaken[i][1]].hostname,
         Math.min(rams_weaken[i][0] / 2, to_assign / 2), ["weaken", target.hostname]])
       usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
+      to_assign -= Math.min(rams_weaken[i][0], to_assign)
+
     }
   }
 
