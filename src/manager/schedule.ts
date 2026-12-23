@@ -208,7 +208,7 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
       break;
 
     default:
-      if (!schedule_hack(ns, target, usable_servers, scheduled_hacks, end + 2 * WINDOW_SIZE + 2 * weaken_offset, true)) {
+      if (!schedule_hack(ns, target, usable_servers, scheduled_hacks, now, true)) {
         return false;
       }
       break;
