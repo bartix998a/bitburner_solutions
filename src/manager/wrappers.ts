@@ -13,7 +13,7 @@ export interface NSWrapper extends NS {
 
 export class NSWrapper implements NSWrapper {
   moneyProportion: number;
-  activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number]> = [];
+  activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number, target: string, effect_security: number]> = [];
   hosts : Map<string, Server> = new Map<string, Server>()
   disabled: Set<string> = new Set();
 
@@ -21,9 +21,33 @@ export class NSWrapper implements NSWrapper {
     this.activeProcesses
     .filter((a) => a[1] <= current_time)
     .forEach((a) => {
-      let tmp = this.hosts.get(a[4]);
-      assertDefined(tmp)
-      tmp.ramUsed -= 2 * a[5]
+      let host = this.hosts.get(a[4]);
+      let target = this.hosts.get(a[6]);
+
+      assertDefined(host)
+      host.ramUsed -= 2 * a[5]
+
+      assertDefined(target)
+      assertDefined(target.hackDifficulty)
+      assertDefined(target.minDifficulty)
+      assertDefined(target.moneyAvailable)
+      assertDefined(target.moneyMax)
+
+      switch (a[2]) {
+        case 'weaken':
+          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
+          break
+        case 'grow':
+          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
+          target.moneyAvailable = Math.min(target.moneyMax, this.formulas.hacking.growAmount(target, this.getPlayer(), a[5]))
+          break
+        case 'hack':
+          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
+          target.moneyAvailable = Math.min(target.moneyMax, target.moneyAvailable * (1 - 
+            (this.formulas.hacking.hackChance(target, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target, this.getPlayer()))
+          ))
+          break
+      }
     })
 
     this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
@@ -71,6 +95,7 @@ export class NSWrapper implements NSWrapper {
       let exec_time = 0;
       let end = 0;
       let effect = 0;
+      let effect_secuirity = 0;
       const server = ns.getServer(host);
       let host_server : Server;
       if (this.hosts.has(host)) {
@@ -112,23 +137,26 @@ export class NSWrapper implements NSWrapper {
         case "grow":
           exec_time = ns.formulas.hacking.growTime(server, ns.getPlayer());
           effect = ns.formulas.hacking.growPercent(server, threads, ns.getPlayer());
+          effect_secuirity = ns.hackAnalyzeSecurity(threads)
           break;
 
         case "weaken":
           exec_time = ns.formulas.hacking.weakenTime(server, ns.getPlayer());
-          effect = ns.weakenAnalyze(threads);
+          effect_secuirity = ns.weakenAnalyze(threads);
+          effect = 0
           break;
 
         case "hack":
           exec_time = ns.formulas.hacking.hackTime(server, ns.getPlayer());
           effect = threads * ns.formulas.hacking.hackPercent(server, ns.getPlayer());
+          effect_secuirity = ns.hackAnalyzeSecurity(threads)
           break;
       }
 
       end = Math.floor(exec_time / WINDOW_SIZE) 
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
       
-      this.activeProcesses.concat([current_time, end, element, effect, host, threads])
+      this.activeProcesses.concat([current_time, end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
       return 0;
     }
