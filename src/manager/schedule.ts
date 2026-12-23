@@ -1,6 +1,13 @@
 import { ServerState, HackableServer, WorkingProcessType, UsableServer, WINDOW_SIZE } from "./classes"
 import { assert, assertDefined } from "../qol"
 
+/**
+ * 
+ * @param t1 start time 
+ * @param t2 end time
+ * @param usable_servers an array of all servers that can host scripts
+ * @returns minimum ram count available between [t1,t2]
+ */
 function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableServer[]) {
   return usable_servers.map((serv: UsableServer) =>
     Math.min(...serv.ramTimestamps
@@ -11,6 +18,14 @@ function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableSer
     .sort((a, b) => a[0] - b[0])
 }
 
+/**
+ * finds servers to run ramUsed on and reserves the ram for scripts
+ * @param t1 start time
+ * @param t2 end time
+ * @param usable_servers array of all servers that can host scripts
+ * @param ram_used ram to be reserved
+ * @returns minimum ram count available between [t1,t2] 
+ */
 function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], ram_used: number) {
   const res = minimum_rams_avaiable(t1, t2, usable_servers)
     .filter((r_count) => r_count[0] >= ram_used)
