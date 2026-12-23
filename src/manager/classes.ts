@@ -61,9 +61,9 @@ export class UsableServer implements UsableServer {
    * @param ram_amount - amount of ram to be reserved
    */
   updateRam(t1: number, t2: number, ram_amount: number) : void {
-    assert(Number.isInteger(t1) && t1 % 50 === 0);
-    assert(Number.isInteger(t2) && t2 % 50 === 0);
-    assert(Number.isInteger(ram_amount))
+    assert(Number.isInteger(t1) && t1 % 50 === 0, `updateRam: start time ${t1} inccorrect`);
+    assert(Number.isInteger(t2) && t2 % 50 === 0, `updateRam: start time ${t2} inccorrect`);
+    assert(Number.isInteger(ram_amount), `updateRam: ram amount ${ram_amount} inccorrect`)
 
     // Can do binsearch, as they are sorted
     let t1_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t1) + 1;
