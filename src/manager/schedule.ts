@@ -50,7 +50,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   for (let i = 0; i < rams_weaken.length; i++) {
     if (rams_weaken[i][0] > 0) {
-      scheduled_hacks.concat([start, usable_servers[rams_weaken[i][1]].hostname,
+      scheduled_hacks.push([start, usable_servers[rams_weaken[i][1]].hostname,
         Math.min(rams_weaken[i][0] / 2, to_assign / 2), ["weaken", target.hostname]])
       usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
     }
@@ -102,10 +102,10 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   target.hackDifficulty = prev_dif
 
   if (on_top) {
-    scheduled_hacks.concat(...hacks_to_concat);
+    scheduled_hacks.push(...hacks_to_concat);
   }
 
-  scheduled_hacks.concat([grow_start, usable_servers[server_to_use].hostname,
+  scheduled_hacks.push([grow_start, usable_servers[server_to_use].hostname,
     grow_ram / 2, ["grow", target.hostname]])
 
   target.addHack(grow_end)
@@ -177,10 +177,10 @@ function schedule_hack(ns: NS, target: HackableServer,
   }
 
   if (on_top) {
-    scheduled_hacks.concat(...hacks_to_concat);
+    scheduled_hacks.push(...hacks_to_concat);
   }
 
-  scheduled_hacks.concat([hack_start, usable_servers[server_to_use].hostname,
+  scheduled_hacks.push([hack_start, usable_servers[server_to_use].hostname,
     hack_ram / 2, ["hack", target.hostname]])
 
   target.addHack(hack_end)
