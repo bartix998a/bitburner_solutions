@@ -81,11 +81,11 @@ export class UsableServer implements UsableServer {
     this.ramTimestamps.sort((a, b) => a.timestamp - b.timestamp)
 
     // these will be the exact positions of relevant timestamps
-    t1_idx--;
-    t2_idx--;
+    t1_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t1) + 1;
+    t2_idx = this.ramTimestamps.findLastIndex((a) => a.timestamp < t2) + 1;
 
     this.ramTimestamps
-      .splice(t1_idx, t2_idx)
+      .filter((a, idx) => t1_idx <= idx && idx < t2_idx)
       .forEach((tx) => {assert(tx.ramAvailable >= ram_amount); tx.ramAvailable -= ram_amount})
   }
 
