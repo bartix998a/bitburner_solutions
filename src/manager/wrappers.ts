@@ -88,9 +88,12 @@ export class NSWrapper implements NSWrapper {
 
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
-      ns.print(`exec: Creating  ${script} on host ${host}`);
-      ns.print(`exec: threads ${threadOrOptions}`)
-      ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
+
+      if (!this.disabled.has('exec')) {
+        ns.print(`exec: Creating  ${script} on host ${host}`);
+        ns.print(`exec: threads ${threadOrOptions}`)
+        ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
+      }
 
       let exec_time = 0;
       let end = 0;
