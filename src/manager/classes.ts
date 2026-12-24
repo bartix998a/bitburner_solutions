@@ -36,7 +36,7 @@ export class UsableServer implements UsableServer {
 
   constructor(a: Server, timestamp: number) {
     Object.assign(this, a);
-    this.ramTimestamps = [new RamTimestamp(timestamp, a.maxRam)]
+    this.ramTimestamps = [new RamTimestamp(timestamp, 2 * Math.floor((a.maxRam - a.ramUsed) / 2))]
     this.ramTimestampsBackup = structuredClone(this.ramTimestamps);
   }
 
