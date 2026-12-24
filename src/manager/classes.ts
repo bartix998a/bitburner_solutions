@@ -85,7 +85,7 @@ export class UsableServer implements UsableServer {
     t2_idx--;
 
     this.ramTimestamps
-      .slice(t1_idx, t2_idx)
+      .splice(t1_idx, t2_idx)
       .forEach((tx) => {assert(tx.ramAvailable >= ram_amount); tx.ramAvailable -= ram_amount})
   }
 

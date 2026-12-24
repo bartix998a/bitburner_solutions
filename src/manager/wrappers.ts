@@ -117,8 +117,8 @@ export class NSWrapper implements NSWrapper {
       const threads = threadOrOptions ?? 1;
       assert(typeof threads === "number", `threas not a number`)
       assert(Number.isInteger(threads), `number of threads specified ${threads} not an integer`);
-      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Not enough ram on host 
-      ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads`);
+      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Exec Not enough ram on host 
+      ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads with args ${args}`);
       host_server.ramUsed += 2 * threads
 
       assertDefined(server.hackDifficulty);
