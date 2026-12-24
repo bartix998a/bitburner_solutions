@@ -28,6 +28,10 @@ export class NSWrapper implements NSWrapper {
       assert(host.ramUsed >= 0, `Too much ram assigned to host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
       host.ramUsed += 2 * a[5]
 
+      if(!this.disabled.has('updateRpocesses')) {
+        this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} om ${host} targeting ${target}`)
+      }
+
       assertDefined(target)
       assertDefined(target.hackDifficulty)
       assertDefined(target.minDifficulty)
