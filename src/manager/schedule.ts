@@ -73,7 +73,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
         Math.min(rams_weaken[i][0] / 2, to_assign / 2), ["weaken", target.hostname]])
       usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
       to_assign -= Math.min(rams_weaken[i][0], to_assign)
-
+      rams_weaken[i][0] -= Math.min(rams_weaken[i][0], to_assign)
     }
   }
 
