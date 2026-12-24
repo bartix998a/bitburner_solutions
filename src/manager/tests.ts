@@ -11,8 +11,9 @@ export async function main(ns: NS) {
   ns.disableLog('scan')
   ns.disableLog('getHackingLevel')
   const ns_wrapper = new NSWrapper(ns)
-  let tmp = new DateWrapper(ns_wrapper, 3)
+  let tmp = new DateWrapper(ns_wrapper, 10)
   ns_wrapper.disableLog('getServer')
   ns_wrapper.disableLog('sleep')
+  ns_wrapper.disableLog('exec')
   await manage(ns_wrapper, tmp)
 }
