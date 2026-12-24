@@ -116,6 +116,10 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     now -= now % WINDOW_SIZE;
 
     hackable_servers.forEach((a) => a.removeOutdated(now));
+    for (let i = 0; i < hackable_servers.length; i++) {
+      schedule_operation(ns, hackable_servers[i], usable_servers, scheduled_hacks, now);
+    }
+
     const to_execute_idx = scheduled_hacks.findLastIndex((a) => a[0] <= now);
     scheduled_hacks.slice(0, to_execute_idx + 1).forEach(
       (a) => {
@@ -123,10 +127,6 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
       }
     )
     scheduled_hacks = scheduled_hacks.slice(to_execute_idx + 1)
-
-    for (let i = 0; i < hackable_servers.length; i++) {
-      schedule_operation(ns, hackable_servers[i], usable_servers, scheduled_hacks, now);
-    }
 
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)
