@@ -80,10 +80,6 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
   target.addHack(end)
   target.addStart(start)
 
-  if (on_top) {
-    target.state = ServerState.GrowthNotSetUp;
-  }
-
   return true;
 }
 
@@ -131,10 +127,6 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 
   target.addHack(grow_end)
   target.addStart(grow_start)
-
-  if (on_top) {
-    target.state = ServerState.ReadyForCycle;
-  }
 
   return true;
 }
