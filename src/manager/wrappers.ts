@@ -23,7 +23,7 @@ export class NSWrapper implements NSWrapper {
 
   updateProcesses() : void {
     this.activeProcesses
-    .filter((a) => a[1] <= getPercievedTime())
+    .filter((a) => a[1] <= current_time)
     .forEach((a) => {
       let host = this.hosts.get(a[4]);
       let target = this.hosts.get(a[6]);
@@ -35,6 +35,7 @@ export class NSWrapper implements NSWrapper {
       if(!this.disabled.has('updateRpocesses')) {
         this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} om ${host} targeting ${target}`)
       }
+      this.print('xd')
 
       assertDefined(target)
       assertDefined(target.hackDifficulty)
@@ -44,14 +45,14 @@ export class NSWrapper implements NSWrapper {
 
       switch (a[2]) {
         case 'weaken':
-          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
+          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
           break
         case 'grow':
-          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
+          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
           target.moneyAvailable = Math.min(target.moneyMax, this.formulas.hacking.growAmount(target, this.getPlayer(), a[5]))
           break
         case 'hack':
-          host.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
+          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
           target.moneyAvailable = Math.min(target.moneyMax, target.moneyAvailable * (1 - 
             (this.formulas.hacking.hackChance(target, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target, this.getPlayer()))
           ))
@@ -59,7 +60,7 @@ export class NSWrapper implements NSWrapper {
       }
     })
 
-    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < getPercievedTime())
+    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
     return
   }
 
