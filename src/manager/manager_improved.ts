@@ -132,11 +132,14 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     )
     scheduled_hacks = scheduled_hacks.slice(to_execute_idx + 1)
 
-    hackable_servers.forEach((serv) => {
+    hackable_servers
+    .forEach((serv) => {
       if (now >= serv.stateCheck) {
         serv.updateState(ns);
       }
     })
+    usable_servers
+    .forEach((serv) => serv.removeOutdated(now))
 
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)
