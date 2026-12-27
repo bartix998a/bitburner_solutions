@@ -33,10 +33,6 @@ export class NSWrapper implements NSWrapper {
       host.ramUsed -= 2 * a[5]
       assert(host.ramUsed >= 0, `Too much ram freed on host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
 
-      if(!this.disabled.has('updateRpocesses')) {
-        this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} om ${host} targeting ${target}`)
-      }
-
       assertDefined(target)
       assertDefined(target.hackDifficulty)
       assertDefined(target.minDifficulty)
@@ -57,6 +53,13 @@ export class NSWrapper implements NSWrapper {
             (this.formulas.hacking.hackChance(target, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target, this.getPlayer()))
           ))
           break
+      }
+      if(!this.disabled.has('updateProcesses')) {
+        this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} 
+          on ${host.hostname} targeting ${target?.hostname}\n
+          results:\n
+          hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n
+          money available ${target.moneyAvailable}, max money ${target.moneyMax}`)
       }
     })
 
