@@ -94,7 +94,7 @@ export class UsableServer implements UsableServer {
    * @param now the time window
    */
   removeOutdated(now: number) : void {
-    this.ramTimestamps = this.ramTimestamps.filter((a, idx) => idx === 0 || this.ramTimestamps[idx + 1].timestamp >= now)
+    this.ramTimestamps = this.ramTimestamps.filter((a, idx) => idx === this.ramTimestamps.length - 1 || this.ramTimestamps[idx + 1].timestamp >= now)
   }
 }
 
