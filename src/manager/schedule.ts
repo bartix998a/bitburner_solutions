@@ -236,6 +236,7 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
   }
 
   scheduled_hacks.sort((h1, h2) => h1[0] - h2[0])
+  usable_servers.forEach((serv) => serv.update())
   target.update()
   target.stateCheck = end + WINDOW_SIZE;
 
