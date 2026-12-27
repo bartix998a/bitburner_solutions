@@ -120,9 +120,9 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     now -= now % WINDOW_SIZE;
 
     hackable_servers.forEach((a) => a.removeOutdated(now));
-    for (let i = 0; i < hackable_servers.length; i++) {
-      schedule_operation(ns, hackable_servers[i], usable_servers, scheduled_hacks, now);
-    }
+    hackable_servers
+    .filter((serv) => serv.stateCheck === Number.MAX_SAFE_INTEGER - 1)
+    .forEach((serv) => {schedule_operation(ns, serv, usable_servers, scheduled_hacks, now)})
 
     const to_execute_idx = scheduled_hacks.findLastIndex((a) => a[0] <= now);
     scheduled_hacks.slice(0, to_execute_idx + 1).forEach(
