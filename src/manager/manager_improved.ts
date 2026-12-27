@@ -32,6 +32,10 @@ function map_help(ns: NS, target_server: Server) {
     return false;
   }
 
+  if (target_server.maxRam === 0) {
+    return false;
+  }
+
   return true
 }
 
