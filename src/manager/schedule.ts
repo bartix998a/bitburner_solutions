@@ -11,7 +11,10 @@ import { assert, assertDefined } from "../qol"
 function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableServer[]) {
   return usable_servers.map((serv: UsableServer) =>
     Math.min(...serv.ramTimestamps
-      .filter((ts) => t1 - WINDOW_SIZE <= ts.timestamp && ts.timestamp <= t2)
+      .filter((ts, idx) => 
+        (t1 <= ts.timestamp && ts.timestamp <= t2) //the interval described inside of the lookup
+        || (ts.timestamp < t1 && (idx === serv.ramTimestamps.length - 1 || t1 < serv.ramTimestamps[idx + 1].timestamp)) 
+      )
       .map((ts) => ts.ramAvailable))
   )
     .map((ram_count, idx) => [ram_count, idx])
@@ -50,6 +53,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
     return false;
   }
 
+  // TODO: consider cores
   const rams_weaken = minimum_rams_avaiable(start, end, usable_servers);
   let to_assign = (target.hackDifficulty - target.minDifficulty) / ns.formulas.hacking.weakenEffect(1)
   to_assign = Math.ceil(to_assign)
