@@ -228,17 +228,21 @@ export class HackableServer implements HackableServer {
   updateState(ns: NS) : void {
     const server = ns.getServer(this.hostname);
     switch (this.state) {
-      case ServerState.SecurityNotPrepared:
-        assertDefined(server.hackDifficulty)
-        assert(server.hackDifficulty === server.minDifficulty)
-        this.state = ServerState.GrowthNotSetUp;
-        break
+      case ServerState.ReadyForCycle:
       case ServerState.GrowthNotSetUp:
         assertDefined(server.moneyAvailable)
         assertDefined(server.moneyMax)
-        assert(server.moneyAvailable === server.moneyMax)
+        assert(server.moneyAvailable === server.moneyMax, "ERROR" + `udapteState: money available ${server.moneyAvailable} not matching
+          maximum money ${server.moneyMax} on server ${server.hostname}`)
         this.state = ServerState.ReadyForCycle
+
+      case ServerState.SecurityNotPrepared:
+        assertDefined(server.hackDifficulty)
+        assert(server.hackDifficulty === server.minDifficulty, "ERROR" + 
+          `updateState: hack difficulty ${server.hackDifficulty} not matching min difficulty ${server.minDifficulty} on server ${server.hostname}`)
+        this.state = ServerState.GrowthNotSetUp;
         break
+      
     }
     this.stateCheck = Number.MAX_SAFE_INTEGER - 1;
   }
