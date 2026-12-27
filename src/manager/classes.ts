@@ -1,4 +1,3 @@
-import { last } from "lodash";
 import { assert, assertDefined } from "../qol"
 
 export const WINDOW_SIZE = 50;

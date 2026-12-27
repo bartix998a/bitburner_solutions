@@ -1,7 +1,6 @@
 import { ServerState, HackableServer, UsableServer, WINDOW_SIZE } from "./classes"
 import { assert, assertDefined } from "../qol"
 import { schedule_operation } from "./schedule"
-import { NSWrapper } from "./wrappers";
 
 /** @param {NS} ns */
 function map_help(ns: NS, target_server: Server) {
