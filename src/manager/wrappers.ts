@@ -107,7 +107,7 @@ export class NSWrapper implements NSWrapper {
       let end = 0;
       let effect = 0;
       let effect_secuirity = 0;
-      const server = ns.getServer(host);
+      const target_server = ns.getServer(String(args[1]));
       let host_server : Server;
       if (this.hosts.has(host)) {
         const tmp = this.hosts.get(host)
@@ -129,13 +129,13 @@ export class NSWrapper implements NSWrapper {
       ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads with args ${args}`);
       host_server.ramUsed += 2 * threads
 
-      assertDefined(server.hackDifficulty);
-      assertDefined(server.minDifficulty);
-      server.hackDifficulty = server.minDifficulty;
+      assertDefined(target_server.hackDifficulty);
+      assertDefined(target_server.minDifficulty);
+      target_server.hackDifficulty = target_server.minDifficulty;
 
-      assertDefined(server.moneyAvailable);
-      assertDefined(server.moneyMax)
-      server.moneyAvailable = server.moneyMax;
+      assertDefined(target_server.moneyAvailable);
+      assertDefined(target_server.moneyMax)
+      target_server.moneyAvailable = target_server.moneyMax;
       
 
       const filtered_elements = args
@@ -148,20 +148,20 @@ export class NSWrapper implements NSWrapper {
 
       switch (filtered_elements[0]) {
         case "grow":
-          exec_time = ns.formulas.hacking.growTime(server, ns.getPlayer());
-          effect = ns.formulas.hacking.growPercent(server, threads, ns.getPlayer());
+          exec_time = ns.formulas.hacking.growTime(target_server, ns.getPlayer());
+          effect = ns.formulas.hacking.growPercent(target_server, threads, ns.getPlayer());
           effect_secuirity = ns.hackAnalyzeSecurity(threads)
           break;
 
         case "weaken":
-          exec_time = ns.formulas.hacking.weakenTime(server, ns.getPlayer());
+          exec_time = ns.formulas.hacking.weakenTime(target_server, ns.getPlayer());
           effect_secuirity = ns.weakenAnalyze(threads);
           effect = 0
           break;
 
         case "hack":
-          exec_time = ns.formulas.hacking.hackTime(server, ns.getPlayer());
-          effect = threads * ns.formulas.hacking.hackPercent(server, ns.getPlayer());
+          exec_time = ns.formulas.hacking.hackTime(target_server, ns.getPlayer());
+          effect = threads * ns.formulas.hacking.hackPercent(target_server, ns.getPlayer());
           effect_secuirity = ns.hackAnalyzeSecurity(threads)
           break;
       }
