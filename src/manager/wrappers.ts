@@ -7,6 +7,10 @@ function getRandomInt(max: number) {
 
 let current_time = 0;
 
+function getPercievedTime() {
+  return (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
+}
+
 export interface NSWrapper extends NS {
 
 }
@@ -19,7 +23,7 @@ export class NSWrapper implements NSWrapper {
 
   updateProcesses() : void {
     this.activeProcesses
-    .filter((a) => a[1] <= current_time)
+    .filter((a) => a[1] <= getPercievedTime())
     .forEach((a) => {
       let host = this.hosts.get(a[4]);
       let target = this.hosts.get(a[6]);
@@ -55,7 +59,7 @@ export class NSWrapper implements NSWrapper {
       }
     })
 
-    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
+    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < getPercievedTime())
     return
   }
 
@@ -191,7 +195,7 @@ export class DateWrapper implements DateWrapper {
       throw new Error('Forceful shutdown to avoid infinite loop')
     }
 
-    const result = (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
+    const result = getPercievedTime()
     current_time++;
     this.ns.updateProcesses();
     this.ns.print("now: Percieved time " + String(result))
