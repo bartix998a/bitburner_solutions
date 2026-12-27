@@ -61,7 +61,9 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   end -= (end % 50) + 2 * WINDOW_SIZE
 
-  if (full && rams_weaken.map((a) => a[0]).reduce((a, b) => a + b) <= to_assign) {
+  let available_ram = rams_weaken.map((a) => a[0]).reduce((a, b) => a + b, 0)
+
+  if (available_ram === 0 || (full && available_ram <= to_assign)) {
     usable_servers.forEach((serv) => serv.restore())
     target.restore()
     return false;
