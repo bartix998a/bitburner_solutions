@@ -190,11 +190,16 @@ export interface DateWrapper extends DateConstructor {
 export class DateWrapper implements DateWrapper {
   ns: NSWrapper;
   limit: number;
+  private disabledLogs = false;
 
   constructor(ns: NSWrapper, limit = 10000) {
     current_time = 0;
     this.ns = ns;
     this.limit = limit
+  }
+
+  disableLogs() : void {
+    this.disabledLogs = true;
   }
 
   now() : number {
@@ -205,7 +210,11 @@ export class DateWrapper implements DateWrapper {
     const result = getPercievedTime()
     current_time++;
     this.ns.updateProcesses();
-    this.ns.print("now: Percieved time " + String(result))
+
+    if(!this.disabledLogs) {
+      this.ns.print(`now: Percieved time ${result} current internal time ${current_time}`)
+    }
+    
     return result;
   }
 }
