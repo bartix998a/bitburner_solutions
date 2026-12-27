@@ -81,8 +81,9 @@ export class NSWrapper implements NSWrapper {
         ns.print(`getServer: Getting ${host}`)
       }
       let server = ns.getServer(host);
+      server = structuredClone(server)
+      server.moneyAvailable = server.moneyMax !== undefined ? Math.random() * server.moneyMax : undefined
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
-      server.moneyAvailable = server.moneyMax !== undefined ? this.moneyProportion * server.moneyMax : undefined
       return server;
     }
 
