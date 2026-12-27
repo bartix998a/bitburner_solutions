@@ -32,7 +32,7 @@ function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableSer
 function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], ram_used: number) {
   const res = minimum_rams_avaiable(t1, t2, usable_servers)
     .filter((r_count) => r_count[0] >= ram_used)
-    .reduce((a, b) => a[0] >= b[0] ? b : a, [0, -1])[1]
+    .reduce((a, b) => a[0] >= b[0] ? a : b, [0, -1])[1]
 
   if (res !== -1) {
     usable_servers[res].updateRam(t1, t2, ram_used);
@@ -125,6 +125,8 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   const server_to_use = server_to_run(grow_start, grow_end + WINDOW_SIZE, usable_servers, grow_ram);
 
   if (server_to_use === -1) {
+    ns.print(usable_servers[0].ramTimestamps)
+    ns.print(minimum_rams_avaiable(grow_end, grow_start, usable_servers))
     usable_servers.forEach((serv) => serv.restore())
     target.restore()
     return false;
