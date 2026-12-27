@@ -42,7 +42,7 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
 }
 
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
-  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, full = false): boolean {
+  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number): boolean {
   assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling weaken, endtime: ${end}`)
   const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
 
@@ -63,7 +63,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   let available_ram = rams_weaken.map((a) => a[0]).reduce((a, b) => a + b, 0)
 
-  if (available_ram === 0 || (full && available_ram <= to_assign)) {
+  if (available_ram <= to_assign) {
     usable_servers.forEach((serv) => serv.restore())
     target.restore()
     return false;
@@ -217,7 +217,7 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
 
   switch (target.state) {
     case ServerState.SecurityNotPrepared:
-      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset, false)) {
+      if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset)) {
         return false;
       }
       break;
