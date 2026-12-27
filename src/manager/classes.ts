@@ -49,7 +49,6 @@ export class UsableServer implements UsableServer {
 
   /**
    * Stops tracking hacks after the current time slot
-   * @param now current time slot
    */
   restore(): void {
     this.ramTimestamps = structuredClone(this.ramTimestampsBackup)
