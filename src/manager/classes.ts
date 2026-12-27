@@ -240,5 +240,6 @@ export class HackableServer implements HackableServer {
         this.state = ServerState.ReadyForCycle
         break
     }
+    this.stateCheck = Number.MAX_SAFE_INTEGER - 1;
   }
 }
