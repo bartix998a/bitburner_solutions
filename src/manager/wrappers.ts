@@ -73,7 +73,9 @@ export class NSWrapper implements NSWrapper {
 
     this.disableLog = (fn) => {
       this.disabled.add(fn)
-      ns.disableLog(fn)
+      if (fn !== 'updateProcesses') {
+        ns.disableLog(fn)
+      }
     }
 
     /** 
@@ -81,7 +83,6 @@ export class NSWrapper implements NSWrapper {
      * @returns Server object with hostname. Guaranteed to be a deep copy of the object monitored inside NSWrapper
     */
     this.getServer = (host? :string) => {
-      if(host === 'n00dles') {ns.print(this.hosts.get(host)?.hackDifficulty)}
       if (!this.disabled.has('getServer')) {
         ns.print(`getServer: Getting ${host}`)
       }
