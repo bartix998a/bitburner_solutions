@@ -29,8 +29,9 @@ export class NSWrapper implements NSWrapper {
       let target = this.hosts.get(a[6]);
 
       assertDefined(host)
-      assert(host.ramUsed >= 0, `Too much ram assigned to host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
-      host.ramUsed += 2 * a[5]
+      assert(host.ramUsed <= host.maxRam, `Too much ram used on host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
+      host.ramUsed -= 2 * a[5]
+      assert(host.ramUsed >= 0, `Too much ram freed on host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
 
       if(!this.disabled.has('updateRpocesses')) {
         this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} om ${host} targeting ${target}`)
@@ -130,6 +131,7 @@ export class NSWrapper implements NSWrapper {
       assert(Number.isInteger(threads), `number of threads specified ${threads} not an integer`);
       assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Exec Not enough ram on host 
       ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads with args ${args}`);
+      assert(host_server.ramUsed >= 0, `ram used not a sane number`)
       host_server.ramUsed += 2 * threads
 
       assertDefined(target_server.hackDifficulty);
