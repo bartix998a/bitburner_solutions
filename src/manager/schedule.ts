@@ -41,10 +41,26 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
   return res;
 }
 
+function get_offset(time: number) {
+  return (time / WINDOW_SIZE) - Math.trunc(time / WINDOW_SIZE) >= 0.5 ? WINDOW_SIZE : 0;
+}
+
+function get_weaken_offset(ns: NS, target: Server) {
+  return get_offset(ns.formulas.hacking.weakenTime(target, ns.getPlayer()));
+}
+
+function get_grow_offset(ns: NS, target: Server) {
+  return get_offset(ns.formulas.hacking.growTime(target, ns.getPlayer()))
+}
+
+function get_hack_offset(ns: NS, target: Server) {
+  return get_offset(ns.formulas.hacking.hackTime(target, ns.getPlayer()))
+}
+
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number): boolean {
   assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling weaken, endtime: ${end}`)
-  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const weaken_offset = get_weaken_offset(ns, target);
 
   let start = end - ns.formulas.hacking.weakenTime(target, ns.getPlayer()) - weaken_offset;
   start -= (start % WINDOW_SIZE) - WINDOW_SIZE
@@ -92,21 +108,21 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableServer[],
   scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, on_top = false): boolean {
   assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling growth, endtime: ${end}`)
-  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
-  const grow_offset = ns.formulas.hacking.growTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const weaken_offset = get_weaken_offset(ns, target);
+  const grow_offset = get_grow_offset(ns, target)
   const grow_end = end - WINDOW_SIZE - weaken_offset
 
   let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer()) - grow_offset
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
   if (!target.check_slot(false, grow_start) || !target.check_slot(true, grow_end) ||
-    (grow_offset !== 0 && target.check_slot(true, grow_end - 1))) {
+    (grow_offset !== 0 && target.check_slot(true, grow_end - WINDOW_SIZE))) {
     return false;
   }
 
   const grow_ram = ns.formulas.hacking.growThreads(target, ns.getPlayer(), target.moneyMax) * 2;
   grow_start -= (grow_start % WINDOW_SIZE) - WINDOW_SIZE
-  const server_to_use = server_to_run(grow_start, grow_end + 1, usable_servers, grow_ram);
+  const server_to_use = server_to_run(grow_start, grow_end + WINDOW_SIZE, usable_servers, grow_ram);
 
   if (server_to_use === -1) {
     usable_servers.forEach((serv) => serv.restore())
@@ -141,9 +157,9 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 function schedule_hack(ns: NS, target: HackableServer,
   usable_servers: UsableServer[], scheduled_hacks: [start: number, hostname: string, no_threads: number, script_Args: ScriptArg[]][], now: number, on_top = false): boolean {
   assert(now % WINDOW_SIZE === 0, "Window endtime at an incorrect point when scheduling hack")
-  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
-  const grow_offset = ns.formulas.hacking.growTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
-  const hack_offset = ns.formulas.hacking.hackTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const weaken_offset = get_weaken_offset(ns, target);
+  const grow_offset = get_grow_offset(ns, target);
+  const hack_offset = get_hack_offset(ns, target);
   let first_weaken_end = now;
   first_weaken_end -= first_weaken_end % WINDOW_SIZE;
   first_weaken_end += weaken_offset;
@@ -211,7 +227,7 @@ function schedule_hack(ns: NS, target: HackableServer,
 // You look if an operation (with subsidiaries) could be started 
 // seing if it fits on a server is as simple as getting the usable server and (start, end) interval
 export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
-  const weaken_offset = ns.formulas.hacking.weakenTime(target, ns.getPlayer()) >= WINDOW_SIZE / 2 ? WINDOW_SIZE : 0;
+  const weaken_offset = get_weaken_offset(ns, target);
   const end = now + WINDOW_SIZE * Math.floor(ns.formulas.hacking.weakenTime(target, ns.getPlayer()) / WINDOW_SIZE);
 
 
