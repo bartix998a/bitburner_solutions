@@ -60,7 +60,7 @@ export class NSWrapper implements NSWrapper {
       }
     })
 
-    this.activeProcesses = this.activeProcesses.filter((a) => a[1] < current_time)
+    this.activeProcesses = this.activeProcesses.filter((a) => current_time < a[1])
     return
   }
 
@@ -78,6 +78,7 @@ export class NSWrapper implements NSWrapper {
      * @returns Server object with hostname. Guaranteed to be a deep copy of the object monitored inside NSWrapper
     */
     this.getServer = (host? :string) => {
+      if(host === 'n00dles') {ns.print(this.hosts.get(host)?.hackDifficulty)}
       if (!this.disabled.has('getServer')) {
         ns.print(`getServer: Getting ${host}`)
       }
@@ -199,8 +200,12 @@ export class DateWrapper implements DateWrapper {
 
     const result = getPercievedTime()
     current_time++;
+    if(this.ns.activeProcesses.length > 0) {
+      this.ns.print(this.ns.activeProcesses)
+      this.ns.print(current_time)
+    }
     this.ns.updateProcesses();
-    this.ns.print("now: Percieved time " + String(result))
+    // this.ns.print("now: Percieved time " + String(result))
     return result;
   }
 }
