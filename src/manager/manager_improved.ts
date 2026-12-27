@@ -128,6 +128,12 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     )
     scheduled_hacks = scheduled_hacks.slice(to_execute_idx + 1)
 
+    hackable_servers.forEach((serv) => {
+      if (now >= serv.stateCheck) {
+        serv.updateState(ns);
+      }
+    })
+
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)
     await ns.sleep(WINDOW_SIZE - (now_tmp % WINDOW_SIZE))

@@ -112,6 +112,7 @@ export interface HackableServer extends Server {
   plannedHacksToConcat: Array<[start: number, end: number]>;
   plannedStarts: Array<[start: number, end: number]>;
   plannedStartsToConcat: Array<[start: number, end: number]>;
+  stateCheck: number;
 
 }
 
@@ -129,6 +130,7 @@ export class HackableServer implements HackableServer {
   plannedHacksToConcat: Array<[start: number, end: number]> = [];
   plannedStarts: Array<[start: number, end: number]>;
   plannedStartsToConcat: Array<[start: number, end: number]> = [];
+  stateCheck: number;
 
   constructor(score: number, hacking_threads: number, growing_threads: number,
     weakening_threads: number, server: Server, state: ServerState) {
@@ -142,6 +144,7 @@ export class HackableServer implements HackableServer {
     this.hackDifficulty = server.hackDifficulty;
     assertDefined(server.minDifficulty);
     this.minDifficulty = server.minDifficulty;
+    this.stateCheck = Number.MAX_SAFE_INTEGER - 1;
 
     this.score = score;
     this.hackingThreads = hacking_threads;
@@ -216,5 +219,26 @@ export class HackableServer implements HackableServer {
   removeOutdated(now: number) : void {
     this.plannedHacks = this.plannedHacks.filter((a) => a[1] >= now)
     this.plannedStarts = this.plannedStarts.filter((a) => a[1] >= now)
+  }
+
+  /**
+   * Checks if the preparation for next state has ended correctly and updates state.
+   * @param NS - netscript
+   */
+  updateState(ns: NS) : void {
+    const server = ns.getServer(this.hostname);
+    switch (this.state) {
+      case ServerState.SecurityNotPrepared:
+        assertDefined(server.hackDifficulty)
+        assert(server.hackDifficulty === server.minDifficulty)
+        this.state = ServerState.GrowthNotSetUp;
+        break
+      case ServerState.GrowthNotSetUp:
+        assertDefined(server.moneyAvailable)
+        assertDefined(server.moneyMax)
+        assert(server.moneyAvailable === server.moneyMax)
+        this.state = ServerState.ReadyForCycle
+        break
+    }
   }
 }

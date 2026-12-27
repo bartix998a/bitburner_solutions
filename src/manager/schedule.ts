@@ -229,9 +229,9 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
       break;
   }
 
-  // potencjalnie w złą stronę
   scheduled_hacks.sort((h1, h2) => h1[0] - h2[0])
   target.update()
+  target.stateCheck = end;
 
   return true;
 }
