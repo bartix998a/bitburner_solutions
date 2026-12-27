@@ -116,7 +116,7 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
   if (!target.check_slot(false, grow_start) || !target.check_slot(true, grow_end) ||
-    (grow_offset !== 0 && target.check_slot(true, grow_end - WINDOW_SIZE))) {
+    (grow_offset !== 0 && !target.check_slot(true, grow_end - WINDOW_SIZE))) {
     return false;
   }
 
