@@ -50,7 +50,9 @@ function map_servers(ns: NS, node: Server, root_access: Set<Server>, hackable: S
   }
 
   if (node.requiredHackingSkill !== undefined &&
-    node.requiredHackingSkill < ns.getHackingLevel()) {
+    node.requiredHackingSkill < ns.getHackingLevel() 
+    && node.moneyMax !== undefined 
+    && node.moneyMax > 0) {
     hackable.add(node);
   }
 
