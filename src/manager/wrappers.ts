@@ -36,7 +36,6 @@ export class NSWrapper implements NSWrapper {
       if(!this.disabled.has('updateRpocesses')) {
         this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} om ${host} targeting ${target}`)
       }
-      this.print('xd')
 
       assertDefined(target)
       assertDefined(target.hackDifficulty)
@@ -202,12 +201,8 @@ export class DateWrapper implements DateWrapper {
 
     const result = getPercievedTime()
     current_time++;
-    if(this.ns.activeProcesses.length > 0) {
-      this.ns.print(this.ns.activeProcesses)
-      this.ns.print(current_time)
-    }
     this.ns.updateProcesses();
-    // this.ns.print("now: Percieved time " + String(result))
+    this.ns.print("now: Percieved time " + String(result))
     return result;
   }
 }
