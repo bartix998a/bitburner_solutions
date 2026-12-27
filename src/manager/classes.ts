@@ -1,3 +1,4 @@
+import { last } from "lodash";
 import { assert, assertDefined } from "../qol"
 
 export const WINDOW_SIZE = 50;
@@ -94,7 +95,7 @@ export class UsableServer implements UsableServer {
    * @param now the time window
    */
   removeOutdated(now: number) : void {
-    this.ramTimestamps = this.ramTimestamps.filter((a) => a.timestamp >= now)
+    this.ramTimestamps = this.ramTimestamps.filter((a, idx) => idx === 0 || this.ramTimestamps[idx + 1].timestamp >= now)
   }
 }
 
