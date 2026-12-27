@@ -86,7 +86,8 @@ export class UsableServer implements UsableServer {
 
     this.ramTimestamps
       .filter((a, idx) => t1_idx <= idx && idx < t2_idx)
-      .forEach((tx) => {assert(tx.ramAvailable >= ram_amount); tx.ramAvailable -= ram_amount})
+      .forEach((tx) => {assert(tx.ramAvailable >= ram_amount, 
+        `UpdateRam: not enough ram to assign on server ${this.hostname} ram ${tx.ramAvailable} to be reserved ${ram_amount}`); tx.ramAvailable -= ram_amount})
   }
 
   /**
