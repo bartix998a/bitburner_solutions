@@ -58,7 +58,7 @@ function get_hack_offset(ns: NS, target: Server) {
 }
 
 function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableServer[],
-  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, to_assign = 0): boolean {
+  scheduled_hacks: [number, string, number, ScriptArg[]][], end: number, to_assign_sec = target.hackDifficulty): boolean {
   assert(end % WINDOW_SIZE === 0, `Window endtime at an incorrect point when scheduling weaken, endtime: ${end}`)
   const weaken_offset = get_weaken_offset(ns, target);
 
@@ -71,11 +71,9 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   // TODO: consider cores
   const rams_weaken = minimum_rams_avaiable(start, end, usable_servers);
-  if (to_assign === 0) {  
-    to_assign = (target.hackDifficulty - target.minDifficulty) / ns.formulas.hacking.weakenEffect(1)
-    to_assign = Math.ceil(to_assign)
-    to_assign *= 2
-  }
+  let to_assign = (to_assign_sec - target.minDifficulty) / ns.formulas.hacking.weakenEffect(1)
+  to_assign = Math.ceil(to_assign)
+  to_assign *= 2
 
   end -= (end % 50) + 2 * WINDOW_SIZE
 
@@ -113,6 +111,9 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer()) - grow_offset
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
+  
+  
+
   if (!target.check_slot(false, grow_start) || !target.check_slot(true, grow_end) ||
     (grow_offset !== 0 && !target.check_slot(true, grow_end - WINDOW_SIZE))) {
     return false;
@@ -130,7 +131,14 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 
   const to_assign = target.minDifficulty + ns.growthAnalyzeSecurity(grow_ram / 2)
 
-  if(target.hostname === 'n00dles') {ns.print(end);ns.print(end / WINDOW_SIZE)}
+  // if(target.hostname === 'n00dles') {
+  //     ns.print('grow')
+  //     ns.print(end);
+  //     ns.print(end / WINDOW_SIZE)
+  //     ns.print(hacks_to_concat)
+    
+  //   }
+
   if (!schedule_weaken(ns, target, usable_servers, on_top ? hacks_to_concat : scheduled_hacks, end, to_assign)) {
     return false
   }
@@ -225,7 +233,7 @@ function schedule_hack(ns: NS, target: HackableServer,
 export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
   const weaken_offset = get_weaken_offset(ns, target);
   const end = now + WINDOW_SIZE * Math.floor(ns.formulas.hacking.weakenTime(target, ns.getPlayer()) / WINDOW_SIZE);
-  if(target.hostname === 'n00dles') {ns.print(now);ns.print(now / WINDOW_SIZE)}
+  // if(target.hostname === 'n00dles') {ns.print(now);ns.print(now / WINDOW_SIZE)}
 
   switch (target.state) {
     case ServerState.SecurityNotPrepared:
