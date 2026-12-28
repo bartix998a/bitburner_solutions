@@ -177,7 +177,7 @@ export class NSWrapper implements NSWrapper {
       end = Math.floor(exec_time / WINDOW_SIZE) 
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
       
-      this.activeProcesses.push([current_time, end, element, effect, host, threads, String(args[1]), effect_secuirity])
+      this.activeProcesses.push([current_time, current_time + end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
       return 0;
     }
