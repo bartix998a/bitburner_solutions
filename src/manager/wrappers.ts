@@ -54,8 +54,8 @@ export class NSWrapper implements NSWrapper {
           ))
           break
       }
-      if(!this.disabled.has('updateProcesses')) {
-        this.print(`Finishing process ${a[2]} running from ${a[0]} to ${a[1]} 
+      if(!this.disabled.has('updateProcesses') && target.hostname === 'n00dles') {
+        this.print(`Finishing process ${a[2]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2} 
           on ${host.hostname} targeting ${target?.hostname}\n
           results:\n
           hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n
@@ -176,6 +176,7 @@ export class NSWrapper implements NSWrapper {
 
       end = Math.floor(exec_time / WINDOW_SIZE) 
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
+      end *= 2
       
       this.activeProcesses.push([current_time, current_time + end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
