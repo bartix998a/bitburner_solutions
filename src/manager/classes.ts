@@ -59,7 +59,7 @@ export class UsableServer implements UsableServer {
    * @param t2 - end time 
    * @param ram_amount - amount of ram to be reserved
    */
-  updateRam(t1: number, t2: number, ram_amount: number) : void {
+  updateRam(t1: number, t2: number, ram_amount: number): void {
     assert(Number.isInteger(t1) && t1 % 50 === 0, `updateRam: start time ${t1} inccorrect`);
     assert(Number.isInteger(t2) && t2 % 50 === 0, `updateRam: start time ${t2} inccorrect`);
     assert(Number.isInteger(ram_amount), `updateRam: ram amount ${ram_amount} inccorrect`)
@@ -85,15 +85,17 @@ export class UsableServer implements UsableServer {
 
     this.ramTimestamps
       .filter((a, idx) => t1_idx <= idx && idx < t2_idx)
-      .forEach((tx) => {assert(tx.ramAvailable >= ram_amount, 
-        `UpdateRam: not enough ram to assign on server ${this.hostname} ram ${tx.ramAvailable} to be reserved ${ram_amount}`); tx.ramAvailable -= ram_amount})
+      .forEach((tx) => {
+        assert(tx.ramAvailable >= ram_amount,
+          `UpdateRam: not enough ram to assign on server ${this.hostname} ram ${tx.ramAvailable} to be reserved ${ram_amount}`); tx.ramAvailable -= ram_amount
+      })
   }
 
   /**
    * Remove timestamps that start after the time window pointed to by `now`
    * @param now the time window
    */
-  removeOutdated(now: number) : void {
+  removeOutdated(now: number): void {
     this.ramTimestamps = this.ramTimestamps.filter((a, idx) => idx === this.ramTimestamps.length - 1 || this.ramTimestamps[idx + 1].timestamp >= now)
   }
 }
@@ -180,7 +182,7 @@ export class HackableServer implements HackableServer {
    * Reserves a hack slot starting at a time pointed to by `slot`
    * @param slot the slot start time
    */
-  addHack(slot: number) : void {
+  addHack(slot: number): void {
     this.plannedHacksToConcat.push([slot, slot + WINDOW_SIZE]);
   }
 
@@ -188,7 +190,7 @@ export class HackableServer implements HackableServer {
    * Reserves a start slot starting at a time pointed to by `slot`
    * @param slot the slot start time
    */
-  addStart(slot: number) : void {
+  addStart(slot: number): void {
     this.plannedStartsToConcat.push([slot, slot + WINDOW_SIZE]);
   }
 
@@ -216,35 +218,45 @@ export class HackableServer implements HackableServer {
    * Stops tracking hacks after the current time slot
    * @param now current time slot
    */
-  removeOutdated(now: number) : void {
+  removeOutdated(now: number): void {
     this.plannedHacks = this.plannedHacks.filter((a) => a[1] >= now)
     this.plannedStarts = this.plannedStarts.filter((a) => a[1] >= now)
+  }
+
+  checkDiffculty(server: Server) {
+    assertDefined(server.hackDifficulty)
+    assert(server.hackDifficulty === server.minDifficulty, `updateState: hack difficulty ${server.hackDifficulty} 
+          not matching min difficulty ${server.minDifficulty} on server ${server.hostname}`)
+    this.hackDifficulty = this.minDifficulty;
+  }
+
+  checkMoney(server: Server) {
+    assertDefined(server.moneyAvailable)
+    assertDefined(server.moneyMax)
+    assert(server.moneyAvailable === server.moneyMax, `udapteState: money available ${server.moneyAvailable} not matching
+          maximum money ${server.moneyMax} on server ${server.hostname}`)
+    this.moneyAvailable = this.moneyMax;
   }
 
   /**
    * Checks if the preparation for next state has ended correctly and updates state.
    * @param NS - netscript
    */
-  updateState(ns: NS) : void {
+  updateState(ns: NS): void {
     const server = ns.getServer(this.hostname);
     switch (this.state) {
       case ServerState.ReadyForCycle:
       case ServerState.GrowthNotSetUp:
-        assertDefined(server.moneyAvailable)
-        assertDefined(server.moneyMax)
-        assert(server.moneyAvailable === server.moneyMax, `udapteState: money available ${server.moneyAvailable} not matching
-          maximum money ${server.moneyMax} on server ${server.hostname}`)
-        this.moneyAvailable = this.moneyMax;
+        this.checkDiffculty(server)
+        this.checkMoney(server)
         this.state = ServerState.ReadyForCycle
+        break
 
       case ServerState.SecurityNotPrepared:
-        assertDefined(server.hackDifficulty)
-        assert(server.hackDifficulty === server.minDifficulty, `updateState: hack difficulty ${server.hackDifficulty} 
-          not matching min difficulty ${server.minDifficulty} on server ${server.hostname}`)
-        this.hackDifficulty = this.minDifficulty;
+        this.checkDiffculty(server);
         this.state = ServerState.GrowthNotSetUp;
         break
-      
+
     }
     this.stateCheck = Number.MAX_SAFE_INTEGER - 1;
   }
