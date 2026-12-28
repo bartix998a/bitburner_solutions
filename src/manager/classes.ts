@@ -234,11 +234,14 @@ export class HackableServer implements HackableServer {
         assertDefined(server.moneyMax)
         assert(server.moneyAvailable === server.moneyMax, `udapteState: money available ${server.moneyAvailable} not matching
           maximum money ${server.moneyMax} on server ${server.hostname}`)
+        this.moneyAvailable = this.moneyMax;
         this.state = ServerState.ReadyForCycle
 
       case ServerState.SecurityNotPrepared:
         assertDefined(server.hackDifficulty)
-        assert(server.hackDifficulty === server.minDifficulty, `updateState: hack difficulty ${server.hackDifficulty} not matching min difficulty ${server.minDifficulty} on server ${server.hostname}`)
+        assert(server.hackDifficulty === server.minDifficulty, `updateState: hack difficulty ${server.hackDifficulty} 
+          not matching min difficulty ${server.minDifficulty} on server ${server.hostname}`)
+        this.hackDifficulty = this.minDifficulty;
         this.state = ServerState.GrowthNotSetUp;
         break
       
