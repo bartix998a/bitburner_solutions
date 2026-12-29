@@ -64,12 +64,12 @@ export class NSWrapper implements NSWrapper {
           break
       }
       if(!this.disabled.has('updateProcesses')) {
-        this.print(`Finishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.blue}threads ${a[5]}${ANSI.reset} ` + 
-          `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2}${ANSI.reset} to ${ANSI.red}${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
-          `on ${ANSI.cyan}${host.hostname}${ANSI.reset} ${ANSI.cyan}targeting ${target?.hostname}${ANSI.reset}\n` +
+        this.print(`Finishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.white}threads ${a[5]}${ANSI.reset} ` + 
+          `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
+          `on ${ANSI.cyan}${host.hostname} targeting ${target?.hostname}${ANSI.reset}\n` +
           `results:\n` + 
-          `hack diffculty ${ANSI.blue}${target.hackDifficulty}${ANSI.reset}, min difficulty ${ANSI.blue}${target.minDifficulty}${ANSI.reset}\n` +
-          `money available ${ANSI.blue}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.blue}${target.moneyMax}${ANSI.reset}`)
+          `hack diffculty ${ANSI.white}${target.hackDifficulty}${ANSI.reset}, min difficulty ${ANSI.white}${target.minDifficulty}${ANSI.reset}\n` +
+          `money available ${ANSI.white}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.white}${target.moneyMax}${ANSI.reset}`)
       }
     })
 
