@@ -244,19 +244,26 @@ export class HackableServer implements HackableServer {
    */
   updateState(ns: NS): void {
     const server = ns.getServer(this.hostname);
-    switch (this.state) {
-      case ServerState.ReadyForCycle:
-      case ServerState.GrowthNotSetUp:
-        this.checkDiffculty(server)
-        this.checkMoney(server)
-        this.state = ServerState.ReadyForCycle
-        break
+    try {
+      switch (this.state) {
+        case ServerState.ReadyForCycle:
+        case ServerState.GrowthNotSetUp:
+          this.checkDiffculty(server)
+          this.checkMoney(server)
+          this.state = ServerState.ReadyForCycle
+          break
 
-      case ServerState.SecurityNotPrepared:
-        this.checkDiffculty(server);
-        this.state = ServerState.GrowthNotSetUp;
-        break
-
+        case ServerState.SecurityNotPrepared:
+          this.checkDiffculty(server);
+          this.state = ServerState.GrowthNotSetUp;
+          break
+      }
+    }
+    catch (error) {
+      if (error instanceof Error) {
+        error.message += ` state ${this.state}`
+      }
+      throw error
     }
     this.stateCheck = Number.MAX_SAFE_INTEGER - 1;
   }
