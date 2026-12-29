@@ -1,5 +1,6 @@
 import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, roundTo } from "../qol";
+import { ANSI } from "../colors";
 
 function getRandomInt(max: number, rng: () => number = Math.random) {
   return Math.floor(rng() * max);
@@ -62,12 +63,13 @@ export class NSWrapper implements NSWrapper {
           )), 4)
           break
       }
-      if(!this.disabled.has('updateProcesses') && host.hostname === 'netlink') {
-        this.print(`Finishing process ${a[2]} threads ${a[5]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}`+ 
-          `on ${host.hostname} targeting ${target?.hostname}\n` +
+      if(!this.disabled.has('updateProcesses')) {
+        this.print(`Finishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.blue}threads ${a[5]}${ANSI.reset} ` + 
+          `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2}${ANSI.reset} to ${ANSI.red}${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
+          `on ${ANSI.cyan}${host.hostname}${ANSI.reset} ${ANSI.cyan}targeting ${target?.hostname}${ANSI.reset}\n` +
           `results:\n` + 
-          `hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n` +
-          `money available ${target.moneyAvailable}, max money ${target.moneyMax}`)
+          `hack diffculty ${ANSI.blue}${target.hackDifficulty}${ANSI.reset}, min difficulty ${ANSI.blue}${target.minDifficulty}${ANSI.reset}\n` +
+          `money available ${ANSI.blue}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.blue}${target.moneyMax}${ANSI.reset}`)
       }
     })
 
@@ -113,7 +115,7 @@ export class NSWrapper implements NSWrapper {
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
 
-      if (!this.disabled.has('exec') && host === 'netlink') {
+      if (!this.disabled.has('exec')) {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)

@@ -1,4 +1,13 @@
 // File ai generated
+/**
+ * Convention:
+ * | Colour | Purpose |
+ * | :--- | :--- |
+ * | red | time |
+ * | magenta | process types |
+ * | blue | non-time numbers, threads |
+ * | cyan | hostnames, strings |
+ */
 export const ANSI = {
   // Reset & Styles
   reset: "\x1b[0m",
