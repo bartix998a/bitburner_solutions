@@ -128,7 +128,13 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     const to_execute_idx = scheduled_hacks.findLastIndex((a) => a[0] <= now);
     scheduled_hacks.slice(0, to_execute_idx + 1).forEach(
       (a) => {
-        ns.exec("hack.js", a[1], a[2], ...a[3])
+        try {
+          ns.exec("hack.js", a[1], a[2], ...a[3])
+        } catch (error) {
+          ns.print(`now: ${now}`)
+          throw error
+        }
+        
       }
     )
     scheduled_hacks = scheduled_hacks.slice(to_execute_idx + 1)

@@ -30,10 +30,9 @@ function minimum_rams_avaiable(t1: number, t2: number, usable_servers: UsableSer
  * @returns minimum ram count available between [t1,t2] 
  */
 function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], ram_used: number) {
-  const res = minimum_rams_avaiable(t1, t2, usable_servers)
+  const res = ram_used === 0 ? -1 : minimum_rams_avaiable(t1, t2, usable_servers)
     .filter((r_count) => r_count[0] >= ram_used)
     .reduce((a, b) => a[0] >= b[0] ? a : b, [0, -1])[1]
-
   if (res !== -1) {
     usable_servers[res].updateRam(t1, t2 + WINDOW_SIZE, ram_used);
   }
@@ -116,10 +115,8 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   const grow_end = end - WINDOW_SIZE - weaken_offset
 
   let grow_start = grow_end - ns.formulas.hacking.growTime(target, ns.getPlayer()) - grow_offset
-  const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
-
-  
-  
+  grow_start -= (grow_start % WINDOW_SIZE) - WINDOW_SIZE
+  let hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
   if (!target.check_slot(false, grow_start) || !target.check_slot(true, grow_end) ||
     (grow_offset !== 0 && !target.check_slot(true, grow_end - WINDOW_SIZE))) {
@@ -127,7 +124,6 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
   }
 
   const grow_ram = ns.formulas.hacking.growThreads(target, ns.getPlayer(), target.moneyMax) * 2;
-  grow_start -= (grow_start % WINDOW_SIZE) - WINDOW_SIZE
   const server_to_use = server_to_run(grow_start, grow_end + WINDOW_SIZE, usable_servers, grow_ram);
 
   if (server_to_use === -1) {
@@ -162,6 +158,8 @@ function schedule_hack(ns: NS, target: HackableServer,
   const weaken_offset = get_weaken_offset(ns, target);
   const grow_offset = get_grow_offset(ns, target);
   const hack_offset = get_hack_offset(ns, target);
+  let hacks_to_concat: [number, string, number, ScriptArg[]][] = []
+
   let first_weaken_end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
   first_weaken_end -= first_weaken_end % WINDOW_SIZE;
   first_weaken_end += weaken_offset;
@@ -175,7 +173,6 @@ function schedule_hack(ns: NS, target: HackableServer,
   let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer()) - hack_offset;
   hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
   const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE) + (2 * weaken_offset) + grow_offset;
-  const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
   if (!target.check_slot(false, hack_start) || !target.check_slot(true, hack_end) ||
     (hack_offset !== 0 && target.check_slot(true, hack_end - 1))) {
@@ -184,8 +181,6 @@ function schedule_hack(ns: NS, target: HackableServer,
 
   const prev_money = target.moneyAvailable
   target.moneyAvailable = 0.8 * target.moneyMax
-  // this schedules the growth weakens before hacks - 
-  // it probably isn't a problem if weaken prioritises smallest servers but think about it
   if (!schedule_growth(ns, target, usable_servers,
     on_top ? hacks_to_concat : scheduled_hacks, grow_cycle_end)) {
     target.moneyAvailable = prev_money
@@ -199,7 +194,7 @@ function schedule_hack(ns: NS, target: HackableServer,
   target_tmp.moneyAvailable = target_tmp.moneyMax
   target_tmp.hackDifficulty = target_tmp.minDifficulty
 
-  const hack_ram = 2 * Math.ceil(((1 - HACK_PORTION) / ns.formulas.hacking.hackPercent(target_tmp, ns.getPlayer())) / 2)
+  const hack_ram = 2 * Math.floor((1 - HACK_PORTION) / ns.formulas.hacking.hackPercent(target_tmp, ns.getPlayer()))
   const server_to_use = server_to_run(hack_start, hack_end + WINDOW_SIZE, usable_servers, hack_ram);
 
   if (server_to_use === -1) {
@@ -255,6 +250,6 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
   scheduled_hacks.sort((h1, h2) => h1[0] - h2[0])
   usable_servers.forEach((serv) => serv.update())
   target.update()
-  target.stateCheck = end + 10 * WINDOW_SIZE;
+  target.stateCheck = target.state === ServerState.ReadyForCycle ? target.stateCheck : end + 10 * WINDOW_SIZE;
   return true;
 }

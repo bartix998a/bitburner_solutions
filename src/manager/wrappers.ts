@@ -117,6 +117,7 @@ export class NSWrapper implements NSWrapper {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
+        ns.print(`exec: Start (current_time - 1) * (WINDOW_SIZE / 2)`)
       }
 
       let exec_time = 0;
@@ -186,8 +187,8 @@ export class NSWrapper implements NSWrapper {
       end = Math.floor(exec_time / WINDOW_SIZE) 
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
       end *= 2
-      
-      this.activeProcesses.push([current_time, current_time + end, element, effect, host, threads, String(args[1]), effect_secuirity])
+
+      this.activeProcesses.push([current_time - 1, (current_time - 1) + end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
       return 0;
     }
