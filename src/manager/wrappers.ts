@@ -33,29 +33,37 @@ export class NSWrapper implements NSWrapper {
       host.ramUsed -= 2 * a[5]
       assert(host.ramUsed >= 0, `Too much ram freed on host ${host.hostname}, ram ${host.ramUsed}, max ram ${host.maxRam}`)
 
+      let target_dud = structuredClone(target)      
+
       assertDefined(target)
       assertDefined(target.hackDifficulty)
       assertDefined(target.minDifficulty)
       assertDefined(target.moneyAvailable)
       assertDefined(target.moneyMax)
 
+      assertDefined(target_dud)
+      assertDefined(target_dud.hackDifficulty)
+      assertDefined(target_dud.minDifficulty)
+      assertDefined(target_dud.moneyAvailable)
+      assertDefined(target_dud.moneyMax)
+
       switch (a[2]) {
         case 'weaken':
-          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
+          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
           break
         case 'grow':
-          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
-          target.moneyAvailable = Math.min(target.moneyMax, this.formulas.hacking.growAmount(target, this.getPlayer(), a[5]))
+          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
+          target.moneyAvailable = Math.min(target_dud.moneyMax, this.formulas.hacking.growAmount(target_dud, this.getPlayer(), a[5]))
           break
         case 'hack':
-          target.hackDifficulty = Math.max(target.minDifficulty, target.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
-          target.moneyAvailable = Math.min(target.moneyMax, target.moneyAvailable * (1 - 
-            (this.formulas.hacking.hackChance(target, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target, this.getPlayer()))
+          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
+          target.moneyAvailable = Math.min(target_dud.moneyMax, target_dud.moneyAvailable * (1 - 
+            (this.formulas.hacking.hackChance(target_dud, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target_dud, this.getPlayer()))
           ))
           break
       }
-      if(!this.disabled.has('updateProcesses') && target.hostname === 'n00dles') {
-        this.print(`Finishing process ${a[2]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2} 
+      if(!this.disabled.has('updateProcesses')) {
+        this.print(`Finishing process ${a[2]} threads ${a[5]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2} 
           on ${host.hostname} targeting ${target?.hostname}\n
           results:\n
           hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n
@@ -89,6 +97,7 @@ export class NSWrapper implements NSWrapper {
       let server = ns.getServer(host);
       server = structuredClone(server)
       server.moneyAvailable = server.moneyMax !== undefined ? Math.random() * server.moneyMax : undefined
+      server.hackDifficulty = server.baseDifficulty
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       return server;
     }
