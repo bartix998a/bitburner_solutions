@@ -92,11 +92,12 @@ export class UsableServer implements UsableServer {
   }
 
   /**
-   * Remove timestamps that start after the time window pointed to by `now`
+   * Remove timestamps that start after the time window pointed to by `now`. calls update.
    * @param now the time window
    */
   removeOutdated(now: number): void {
     this.ramTimestamps = this.ramTimestamps.filter((a, idx) => idx === this.ramTimestamps.length - 1 || this.ramTimestamps[idx + 1].timestamp >= now)
+    this.update()
   }
 }
 
