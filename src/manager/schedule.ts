@@ -35,7 +35,7 @@ function server_to_run(t1: number, t2: number, usable_servers: UsableServer[], r
     .reduce((a, b) => a[0] >= b[0] ? a : b, [0, -1])[1]
 
   if (res !== -1) {
-    usable_servers[res].updateRam(t1, t2, ram_used);
+    usable_servers[res].updateRam(t1, t2 + WINDOW_SIZE, ram_used);
   }
 
   return res;
@@ -75,7 +75,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
   to_assign = Math.ceil(to_assign)
   to_assign *= 2
 
-  end -= (end % 50) + 2 * WINDOW_SIZE
+  end -= (end % WINDOW_SIZE)
 
   let available_ram = rams_weaken.map((a) => a[0]).reduce((a, b) => a + b, 0)
 
@@ -87,9 +87,18 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   for (let i = 0; i < rams_weaken.length && to_assign > 0; i++) {
     if (rams_weaken[i][0] > 0) {
+      // if(usable_servers[rams_weaken[i][1]].hostname === 'netlink') {
+      //   ns.print('Planned weaken:')
+      //   ns.print(usable_servers[rams_weaken[i][1]].ramTimestamps)
+      //   ns.print(`start: ${start}`)
+      //   ns.print(`end: ${end}`)
+      //   ns.print(`ram: ${rams_weaken[i][0]} ${to_assign}`)
+      //   ns.print(`times: ${end + WINDOW_SIZE - start} ${ns.formulas.hacking.weakenTime(target, ns.getPlayer())}`)
+      //   ns.print(`offset: ${weaken_offset}`)
+      // }
       scheduled_hacks.push([start, usable_servers[rams_weaken[i][1]].hostname,
         Math.min(rams_weaken[i][0] / 2, to_assign / 2), ["weaken", target.hostname]])
-      usable_servers[rams_weaken[i][1]].updateRam(start, end, Math.min(rams_weaken[i][0], to_assign));
+      usable_servers[rams_weaken[i][1]].updateRam(start, end + WINDOW_SIZE, Math.min(rams_weaken[i][0], to_assign));
       to_assign -= Math.min(rams_weaken[i][0], to_assign)
       rams_weaken[i][0] -= Math.min(rams_weaken[i][0], to_assign)
     }
