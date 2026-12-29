@@ -1,14 +1,14 @@
 import { WINDOW_SIZE } from "./classes"
-import { assert, assertDefined } from "../qol";
+import { assert, assertDefined, roundTo } from "../qol";
 
-function getRandomInt(max: number) {
-  return Math.floor(Math.random() * max);
+function getRandomInt(max: number, rng: () => number = Math.random) {
+  return Math.floor(rng() * max);
 }
 
 let current_time = 0;
 
-function getPercievedTime() {
-  return (current_time) * (WINDOW_SIZE / 2) + getRandomInt((WINDOW_SIZE / 2) - 1)
+function getPercievedTime(random = false) {
+  return (current_time) * (WINDOW_SIZE / 2) + (random ? getRandomInt((WINDOW_SIZE / 2) - 1) : 0)
 }
 
 export interface NSWrapper extends NS {
@@ -16,10 +16,10 @@ export interface NSWrapper extends NS {
 }
 
 export class NSWrapper implements NSWrapper {
-  moneyProportion: number;
   activeProcesses: Array<[start: number, end: number, type: "grow" | "weaken" | "hack", effect: number, host: string, threads: number, target: string, effect_security: number]> = [];
   hosts : Map<string, Server> = new Map<string, Server>()
   disabled: Set<string> = new Set();
+  rng :() => number = Math.random
 
   updateProcesses() : void {
     this.activeProcesses
@@ -49,25 +49,25 @@ export class NSWrapper implements NSWrapper {
 
       switch (a[2]) {
         case 'weaken':
-          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty - this.formulas.hacking.weakenEffect(a[5]))
+          target.hackDifficulty = roundTo(Math.max(target_dud.minDifficulty, target_dud.hackDifficulty - this.formulas.hacking.weakenEffect(a[5])), 4)
           break
         case 'grow':
-          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.growthAnalyzeSecurity(a[5]))
-          target.moneyAvailable = Math.min(target_dud.moneyMax, this.formulas.hacking.growAmount(target_dud, this.getPlayer(), a[5]))
+          target.hackDifficulty = roundTo(Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.growthAnalyzeSecurity(a[5])), 4)
+          target.moneyAvailable = roundTo(Math.min(target_dud.moneyMax, this.formulas.hacking.growAmount(target_dud, this.getPlayer(), a[5])), 4)
           break
         case 'hack':
-          target.hackDifficulty = Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.hackAnalyzeSecurity(a[5]))
-          target.moneyAvailable = Math.min(target_dud.moneyMax, target_dud.moneyAvailable * (1 - 
+          target.hackDifficulty = roundTo(Math.max(target_dud.minDifficulty, target_dud.hackDifficulty + this.hackAnalyzeSecurity(a[5])), 4)
+          target.moneyAvailable = roundTo(Math.min(target_dud.moneyMax, target_dud.moneyAvailable * (1 - 
             (this.formulas.hacking.hackChance(target_dud, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target_dud, this.getPlayer()))
-          ))
+          )), 4)
           break
       }
-      if(!this.disabled.has('updateProcesses')) {
-        this.print(`Finishing process ${a[2]} threads ${a[5]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2} 
-          on ${host.hostname} targeting ${target?.hostname}\n
-          results:\n
-          hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n
-          money available ${target.moneyAvailable}, max money ${target.moneyMax}`)
+      if(!this.disabled.has('updateProcesses') && host.hostname === 'netlink') {
+        this.print(`Finishing process ${a[2]} threads ${a[5]} running from ${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}`+ 
+          `on ${host.hostname} targeting ${target?.hostname}\n` +
+          `results:\n` + 
+          `hack diffculty ${target.hackDifficulty}, min difficulty ${target.minDifficulty}\n` +
+          `money available ${target.moneyAvailable}, max money ${target.moneyMax}`)
       }
     })
 
@@ -75,9 +75,8 @@ export class NSWrapper implements NSWrapper {
     return
   }
 
-  constructor(ns: NS, proportion = 1) {
+  constructor(ns: NS, rng: ()=> number = Math.random) {
     Object.assign(this, ns);
-    this.moneyProportion = proportion
 
     this.disableLog = (fn) => {
       this.disabled.add(fn)
@@ -96,7 +95,7 @@ export class NSWrapper implements NSWrapper {
       }
       let server = ns.getServer(host);
       server = structuredClone(server)
-      server.moneyAvailable = server.moneyMax !== undefined ? Math.random() * server.moneyMax : undefined
+      server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
       server.hackDifficulty = server.baseDifficulty
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       return server;
@@ -113,7 +112,7 @@ export class NSWrapper implements NSWrapper {
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
 
-      if (!this.disabled.has('exec')) {
+      if (!this.disabled.has('exec') && host === 'netlink') {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
@@ -141,8 +140,8 @@ export class NSWrapper implements NSWrapper {
       const threads = threadOrOptions ?? 1;
       assert(typeof threads === "number", `threas not a number`)
       assert(Number.isInteger(threads), `number of threads specified ${threads} not an integer`);
-      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Exec Not enough ram on host 
-      ${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads with args ${args}`);
+      assert((host_server.maxRam - host_server.ramUsed) >= threads * 2, `Exec Not enough ram on host ` +
+      `${host_server.hostname}, ram used ${host_server.ramUsed}, max ram ${host_server.maxRam} to launch ${threads} threads with args ${args} at a point ${getPercievedTime()}`);
       assert(host_server.ramUsed >= 0, `ram used not a sane number`)
       host_server.ramUsed += 2 * threads
 
@@ -218,7 +217,7 @@ export class DateWrapper implements DateWrapper {
       throw new Error('Forceful shutdown to avoid infinite loop')
     }
 
-    const result = getPercievedTime()
+    const result = getPercievedTime(true)
     current_time++;
     this.ns.updateProcesses();
 
