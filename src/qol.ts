@@ -16,7 +16,6 @@ export function roundTo(value: number, decimals: number): number {
 }
 
 /**
- * Returns a seeded random number generator function that outputs floats in [0, 1).
  * @param {number} seed - Any integer seed
  * @returns an rng function that works like Math.random
  */
