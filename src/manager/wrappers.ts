@@ -1,6 +1,8 @@
 import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, roundTo } from "../qol";
 import { ANSI } from "../colors";
+import { CloudWrapper } from "./cloud";
+import { Cloud } from "@ns";
 
 function getRandomInt(max: number, rng: () => number = Math.random) {
   return Math.floor(rng() * max);
@@ -21,6 +23,7 @@ export class NSWrapper implements NSWrapper {
   hosts : Map<string, Server> = new Map<string, Server>()
   disabled: Set<string> = new Set();
   rng :() => number = Math.random
+  cloud: CloudWrapper;
 
   updateProcesses() : void {
     this.activeProcesses
@@ -64,12 +67,12 @@ export class NSWrapper implements NSWrapper {
           break
       }
       if(!this.disabled.has('updateProcesses')) {
-        this.print(`Finishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.white}threads ${a[5]}${ANSI.reset} ` + 
+        this.print(`\nFinishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.white}threads ${a[5]}${ANSI.reset} ` + 
           `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
           `on ${ANSI.cyan}${host.hostname} targeting ${target?.hostname}${ANSI.reset}\n` +
           `results:\n` + 
           `hack diffculty ${ANSI.white}${target.hackDifficulty}${ANSI.reset}, min difficulty ${ANSI.white}${target.minDifficulty}${ANSI.reset}\n` +
-          `money available ${ANSI.white}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.white}${target.moneyMax}${ANSI.reset}`)
+          `money available ${ANSI.white}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.white}${target.moneyMax}${ANSI.reset}\n`)
       }
     })
 
@@ -79,6 +82,7 @@ export class NSWrapper implements NSWrapper {
 
   constructor(ns: NS, rng: ()=> number = Math.random) {
     Object.assign(this, ns);
+    this.cloud = new CloudWrapper(ns);
     this.rng = rng
 
     this.disableLog = (fn) => {
