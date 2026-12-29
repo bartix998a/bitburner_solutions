@@ -75,8 +75,6 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
   to_assign = Math.ceil(to_assign)
   to_assign *= 2
 
-  end -= (end % WINDOW_SIZE)
-
   let available_ram = rams_weaken.map((a) => a[0]).reduce((a, b) => a + b, 0)
 
   if (available_ram < to_assign) {
