@@ -1,4 +1,4 @@
-import { ServerState, HackableServer, WorkingProcessType, UsableServer, WINDOW_SIZE } from "./classes"
+import { ServerState, HackableServer, WorkingProcessType, UsableServer, WINDOW_SIZE, HACK_PORTION } from "./classes"
 import { assert, assertDefined } from "../qol"
 
 /**
@@ -79,7 +79,7 @@ function schedule_weaken(ns: NS, target: HackableServer, usable_servers: UsableS
 
   let available_ram = rams_weaken.map((a) => a[0]).reduce((a, b) => a + b, 0)
 
-  if (available_ram <= to_assign) {
+  if (available_ram < to_assign) {
     usable_servers.forEach((serv) => serv.restore())
     target.restore()
     return false;
@@ -131,14 +131,6 @@ function schedule_growth(ns: NS, target: HackableServer, usable_servers: UsableS
 
   const to_assign = target.minDifficulty + ns.growthAnalyzeSecurity(grow_ram / 2)
 
-  // if(target.hostname === 'n00dles') {
-  //     ns.print('grow')
-  //     ns.print(end);
-  //     ns.print(end / WINDOW_SIZE)
-  //     ns.print(hacks_to_concat)
-    
-  //   }
-
   if (!schedule_weaken(ns, target, usable_servers, on_top ? hacks_to_concat : scheduled_hacks, end, to_assign)) {
     return false
   }
@@ -163,7 +155,7 @@ function schedule_hack(ns: NS, target: HackableServer,
   const weaken_offset = get_weaken_offset(ns, target);
   const grow_offset = get_grow_offset(ns, target);
   const hack_offset = get_hack_offset(ns, target);
-  let first_weaken_end = now;
+  let first_weaken_end = now + ns.formulas.hacking.weakenTime(target, ns.getPlayer());
   first_weaken_end -= first_weaken_end % WINDOW_SIZE;
   first_weaken_end += weaken_offset;
   const hack_end = first_weaken_end - weaken_offset - WINDOW_SIZE;
@@ -175,7 +167,7 @@ function schedule_hack(ns: NS, target: HackableServer,
 
   let hack_start = hack_end - ns.formulas.hacking.hackTime(target, ns.getPlayer()) - hack_offset;
   hack_start += WINDOW_SIZE - (hack_start % WINDOW_SIZE);
-  const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE) + 2 * weaken_offset + grow_offset;
+  const grow_cycle_end = first_weaken_end + (2 * WINDOW_SIZE) + (2 * weaken_offset) + grow_offset;
   const hacks_to_concat: [number, string, number, ScriptArg[]][] = []
 
   if (!target.check_slot(false, hack_start) || !target.check_slot(true, hack_end) ||
@@ -200,8 +192,8 @@ function schedule_hack(ns: NS, target: HackableServer,
   target_tmp.moneyAvailable = target_tmp.moneyMax
   target_tmp.hackDifficulty = target_tmp.minDifficulty
 
-  const hack_ram = 0.2 / ns.formulas.hacking.hackPercent(target_tmp, ns.getPlayer());
-  const server_to_use = server_to_run(hack_start, hack_end + 1, usable_servers, hack_ram);
+  const hack_ram = 2 * Math.ceil(((1 - HACK_PORTION) / ns.formulas.hacking.hackPercent(target_tmp, ns.getPlayer())) / 2)
+  const server_to_use = server_to_run(hack_start, hack_end + WINDOW_SIZE, usable_servers, hack_ram);
 
   if (server_to_use === -1) {
     usable_servers.forEach((serv) => serv.restore())
@@ -233,8 +225,6 @@ function schedule_hack(ns: NS, target: HackableServer,
 export function schedule_operation(ns: NS, target: HackableServer, usable_servers: UsableServer[], scheduled_hacks: [number, string, number, ScriptArg[]][], now: number): boolean {
   const weaken_offset = get_weaken_offset(ns, target);
   const end = now + WINDOW_SIZE * Math.floor(ns.formulas.hacking.weakenTime(target, ns.getPlayer()) / WINDOW_SIZE);
-  // if(target.hostname === 'n00dles') {ns.print(now);ns.print(now / WINDOW_SIZE)}
-
   switch (target.state) {
     case ServerState.SecurityNotPrepared:
       if (!schedule_weaken(ns, target, usable_servers, scheduled_hacks, end + weaken_offset)) {
@@ -258,7 +248,6 @@ export function schedule_operation(ns: NS, target: HackableServer, usable_server
   scheduled_hacks.sort((h1, h2) => h1[0] - h2[0])
   usable_servers.forEach((serv) => serv.update())
   target.update()
-  target.stateCheck = end + WINDOW_SIZE;
-
+  target.stateCheck = end + 10 * WINDOW_SIZE;
   return true;
 }
