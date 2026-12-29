@@ -10,6 +10,25 @@ export function assert(condition: unknown, msg?: string): asserts condition {
   }
 }
 
+export function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+/**
+ * Returns a seeded random number generator function that outputs floats in [0, 1).
+ * @param {number} seed - Any integer seed
+ * @returns an rng function that works like Math.random
+ */
+export function createSeededRng(seed: number): () => number {
+    return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
 // imported from SO
 const groupBy = <T, K extends keyof any>(list: T[], getKey: (item: T) => K) =>
   list.reduce((previous, currentItem) => {
