@@ -77,6 +77,7 @@ export class NSWrapper implements NSWrapper {
 
   constructor(ns: NS, rng: ()=> number = Math.random) {
     Object.assign(this, ns);
+    this.rng = rng
 
     this.disableLog = (fn) => {
       this.disabled.add(fn)
