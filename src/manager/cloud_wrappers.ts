@@ -2,6 +2,7 @@ import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, isPowerOfTwo, roundTo } from "../qol";
 import { ANSI } from "../colors";
 import { max } from "lodash";
+import { global } from "@/manager/global_wrappers";
 
 class CloudServer implements Server {
     hostname: string;
@@ -57,6 +58,15 @@ export class CloudWrapper implements CloudWrapper {
             return this.getServerCost(ram) - this.getServerCost(server.maxRam)
         }
 
+        this.purchaseServer = (hostname: string, ram: number) => {
+            assert(Number.isInteger(ram) && isPowerOfTwo(ram))
+            assert(global.current_money >= this.getServerCost(ram))
+            assert(this.cloudServers.find((a) => a.hostname === hostname) === undefined)
+            global.current_money -= this.getServerCost(ram)
+            this.cloudServers.push(new CloudServer(hostname, ram))
+            return hostname
+        }
+
         this.renameServer = (hostname, newName) => {
             let res = this.cloudServers.find((a) => a.hostname === hostname)
             if (res === undefined) {
@@ -66,6 +76,14 @@ export class CloudWrapper implements CloudWrapper {
             return true
         }
 
-        
+        this.upgradeServer = (host: string, ram: number) => {
+            let server = this.cloudServers.find((a) => a.hostname === host);
+            assertDefined(server)
+            assert(Number.isInteger(ram) && isPowerOfTwo(ram))
+            assert(global.current_money >= this.getServerUpgradeCost(host, ram))
+            global.current_money -= this.getServerUpgradeCost(host, ram)
+            server.maxRam = ram
+            return true
+        }
     }
 }
