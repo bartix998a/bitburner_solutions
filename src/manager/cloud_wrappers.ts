@@ -1,35 +1,8 @@
 import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, isPowerOfTwo, roundTo } from "../qol";
 import { ANSI } from "../colors";
-import { max } from "lodash";
-import { global } from "@/manager/global_wrappers";
-
-class CloudServer implements Server {
-    hostname: string;
-    ramUsed: number;
-    maxRam: number;
-    ip: string = "0.0.0.0";
-    sshPortOpen = true;
-    ftpPortOpen = true;
-    smtpPortOpen = true;
-    httpPortOpen = true;
-    sqlPortOpen = true;
-    hasAdminRights = true;
-    cpuCores = 1;
-    isConnectedTo = false;
-    organizationName = "";
-    purchasedByPlayer: boolean = true;
-    numOpenPortsRequired = 5;
-    openPortCount = 5;
-
-    constructor(hostname: string, maxRam: number) {
-        assert(Number.isInteger(maxRam) && isPowerOfTwo(maxRam))
-        this.hostname = hostname;
-        this.maxRam = maxRam
-        this.ramUsed = 0
-    }
-
-}
+import { global } from "./global_wrappers";
+import { CloudServer } from "./cloundServer"
 
 export interface CloudWrapper extends Cloud {
     
