@@ -94,7 +94,9 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     usable_servers
     .forEach((serv) => serv.removeOutdated(now))
 
-    purchase_cloud(ns, cloud_servers)
+    if (now % (100 * WINDOW_SIZE) === 0){
+      purchase_cloud(ns, cloud_servers)
+    }
 
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)
