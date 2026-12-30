@@ -2,7 +2,7 @@ import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, isPowerOfTwo, roundTo } from "../qol";
 import { ANSI } from "../colors";
 import { global } from "./global_wrappers";
-import { CloudServer } from "./cloundServer"
+import { CloudServer } from "./cloudServer"
 
 export interface CloudWrapper extends Cloud {
     
@@ -10,12 +10,18 @@ export interface CloudWrapper extends Cloud {
 
 export class CloudWrapper implements CloudWrapper {
     cloudServers: Array<CloudServer> = []
+    disableLog: boolean = false
     constructor(ns: NS) {
         Object.assign(this, ns.cloud)
 
         this.deleteServer = (host: string) => {
             let result = this.cloudServers.find((a) => a.hostname === host) !== undefined
             this.cloudServers = this.cloudServers.filter((a) => a.hostname !== host)
+
+            if(!this.disableLog) {
+                ns.print(`cloud.deleteServer: Succesfully deleted ${host}`)
+            }
+
             return result
         }
 
@@ -25,7 +31,7 @@ export class CloudWrapper implements CloudWrapper {
         this.getServerUpgradeCost = (host: string, ram: number) => {
             let server = this.cloudServers.find((a) => a.hostname === host)
             assertDefined(server)
-            assert((isPowerOfTwo(ram)) && server.maxRam <= ram, `${ram} smaller than ram on ${host} ${server.maxRam}`)
+            assert((isPowerOfTwo(ram)) && server.maxRam < ram, `${ram} smaller than ram on ${host} ${server.maxRam}`)
 
             // Formula correct by bitburner source code
             return this.getServerCost(ram) - this.getServerCost(server.maxRam)
@@ -37,6 +43,11 @@ export class CloudWrapper implements CloudWrapper {
             assert(this.cloudServers.find((a) => a.hostname === hostname) === undefined)
             global.current_money -= this.getServerCost(ram)
             this.cloudServers.push(new CloudServer(hostname, ram))
+
+            if(!this.disableLog) {
+                ns.print(`cloud.purchaseServer: purchased ${hostname} with ${ram} ram`)
+            }
+
             return hostname
         }
 
@@ -56,6 +67,11 @@ export class CloudWrapper implements CloudWrapper {
             assert(global.current_money >= this.getServerUpgradeCost(host, ram))
             global.current_money -= this.getServerUpgradeCost(host, ram)
             server.maxRam = ram
+
+            if(!this.disableLog) {
+                ns.print(`cloud.upgradedServer: upgraded ${host} to ${ram} ram`)
+            }
+
             return true
         }
     }
