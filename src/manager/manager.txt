@@ -19,3 +19,7 @@ within a safe window.
 Since this happens in regular intervals anyway, for simplicity hacks are scheduled grow_time ahead
 
 TODO: not full server used when executing weaken (somehow) 
+TODO: make sure double slots are accounted for in slot checking
+
+Problematic seeds:
+1798564715111 # netlink

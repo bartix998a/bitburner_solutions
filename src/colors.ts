@@ -5,7 +5,7 @@
  * | :--- | :--- |
  * | red | time |
  * | magenta | process types |
- * | blue | non-time numbers, threads |
+ * | white | non-time numbers, threads |
  * | cyan | hostnames, strings |
  */
 export const ANSI = {

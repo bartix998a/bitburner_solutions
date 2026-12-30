@@ -32,7 +32,7 @@ export interface UsableServer extends Server {
 
 export class UsableServer implements UsableServer {
   ramTimestamps: RamTimestamp[];
-  private ramTimestampsBackup: RamTimestamp[];
+  protected ramTimestampsBackup: RamTimestamp[];
 
   constructor(a: Server, timestamp: number) {
     Object.assign(this, a);
