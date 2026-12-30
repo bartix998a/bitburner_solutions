@@ -30,12 +30,13 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
 
   let cloud_servers: Array<UsableCloudSever> = 
   Array(ns.cloud.getServerLimit())
+  .fill(0)
   .map((_, idx) => idx)
   .filter(
     (idx) => ns.cloud.getServerNames()
     .find((a) => a === String(idx)) === undefined
   )
-  .splice(0, ns.cloud.getServerNames().length)
+  .toSpliced(0, ns.cloud.getServerNames().length)
   .map((a) => new UsableCloudSever(String(a), 0))
   .concat(
     ns.cloud.getServerNames()
