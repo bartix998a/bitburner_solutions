@@ -1,7 +1,7 @@
 import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, roundTo } from "../qol";
 import { ANSI } from "../colors";
-import { CloudWrapper } from "./cloud";
+import { CloudWrapper } from "./cloud_wrappers";
 import { Cloud } from "@ns";
 
 function getRandomInt(max: number, rng: () => number = Math.random) {
