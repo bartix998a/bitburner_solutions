@@ -1,4 +1,4 @@
-import { ServerState, HackableServer, UsableServer, WINDOW_SIZE } from "./classes"
+import { ServerState, HackableServer, UsableServer, WINDOW_SIZE, HACK_PORTION } from "./classes"
 import { assert, assertDefined } from "../qol"
 import { schedule_operation } from "./schedule"
 
@@ -73,8 +73,8 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
   server_dud.moneyAvailable = server_dud.moneyMax
 
   const player = ns.getPlayer()
-  const hacking_threads = 0.2 / ns.formulas.hacking.hackPercent(server_dud, player)
-  server_dud.moneyAvailable = 0.8 * server_dud.moneyMax
+  const hacking_threads = (1 - HACK_PORTION) / ns.formulas.hacking.hackPercent(server_dud, player)
+  server_dud.moneyAvailable = HACK_PORTION * server_dud.moneyMax
   // This may be a sulution to a different poroblem (bernouli trials)
   // The problem is as follows:
   // We have 3 attepmts to succeed until the growth cycle concludes, each attempt increases security so maybe less,
