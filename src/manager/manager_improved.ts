@@ -75,11 +75,6 @@ function score_hackable_server(ns: NS, server: Server): HackableServer {
   const player = ns.getPlayer()
   const hacking_threads = (1 - HACK_PORTION) / ns.formulas.hacking.hackPercent(server_dud, player)
   server_dud.moneyAvailable = HACK_PORTION * server_dud.moneyMax
-  // This may be a sulution to a different poroblem (bernouli trials)
-  // The problem is as follows:
-  // We have 3 attepmts to succeed until the growth cycle concludes, each attempt increases security so maybe less,
-  // How much Ram will i use on average, what's the optimal number of threads to put down
-  // Potentially, calculate day 0 equivalent by discounting?
   const growing_threads = ns.formulas.hacking.growThreads(server_dud, player, server_dud.moneyMax);
   const weakening_threads = (ns.hackAnalyzeSecurity(hacking_threads, host) +
     ns.growthAnalyzeSecurity(growing_threads)) / ns.weakenAnalyze(1);
