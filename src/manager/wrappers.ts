@@ -62,6 +62,7 @@ export class NSWrapper implements NSWrapper {
           target.moneyAvailable = roundTo(Math.min(target_dud.moneyMax, target_dud.moneyAvailable * (1 - 
             (this.formulas.hacking.hackChance(target_dud, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target_dud, this.getPlayer()))
           )), 4)
+          global.current_money += target_dud.moneyAvailable - target.moneyAvailable
           break
       }
       if(!this.disabled.has('updateProcesses')) {
