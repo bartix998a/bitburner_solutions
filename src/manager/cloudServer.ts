@@ -1,6 +1,5 @@
-import { UsableServer } from "@/manager/classes";
+import { UsableServer } from "./classes";
 import { assert, isPowerOfTwo } from "../qol";
-import { max } from "lodash";
 
 export class CloudServer implements Server {
     hostname: string;
