@@ -86,8 +86,11 @@ export class NSWrapper implements NSWrapper {
 
     this.disableLog = (fn) => {
       this.disabled.add(fn)
-      if (fn !== 'updateProcesses') {
+      if (fn !== 'updateProcesses' && fn !== 'cloud') {
         ns.disableLog(fn)
+      }
+      if(fn === 'cloud') {
+        this.cloud.disableLog = true
       }
     }
 
@@ -196,6 +199,12 @@ export class NSWrapper implements NSWrapper {
       this.activeProcesses.push([global.current_time - 1, (global.current_time - 1) + end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
       return 0;
+    }
+
+    this.getPlayer = () => {
+      let player = ns.getPlayer();
+      player.money = global.current_money;
+      return player;
     }
   }
 }
