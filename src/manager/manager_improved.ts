@@ -2,6 +2,22 @@ import { ServerState, HackableServer, UsableServer, WINDOW_SIZE, HACK_PORTION } 
 import { assert, assertDefined } from "../qol"
 import { schedule_operation } from "./schedule"
 import { map_servers, score_hackable_server } from "./mapping"
+import { UsableCloudSever } from "./cloundServer";
+
+
+function purchase_cloud(ns: NS, cloud_servers: Array<UsableCloudSever>) {
+  let budget = ns.getPlayer().money
+  while (
+    cloud_servers
+    .map((serv) => {
+      let res = serv.tryUpgrade(ns, budget)
+      budget = ns.getPlayer().money
+      return res
+    })
+    .reduce((a, b) => a && b, true)
+  ) {}
+
+}
 
 /** 
  * Runs the loop for managing the hacks.
@@ -12,6 +28,25 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   const hackale_servers_tmp = new Set<Server>([]);
   const usable_servers_tmp = new Set<Server>([]);
 
+  let cloud_servers: Array<UsableCloudSever> = 
+  Array(ns.cloud.getServerLimit())
+  .map((_, idx) => idx)
+  .filter(
+    (idx) => ns.cloud.getServerNames()
+    .find((a) => a === String(idx)) === undefined
+  )
+  .splice(0, ns.cloud.getServerNames().length)
+  .map((a) => new UsableCloudSever(String(a), 0))
+  .concat(
+    ns.cloud.getServerNames()
+    .map((hostname) => {
+      let server = ns.getServer(hostname);
+      assertDefined(server)
+      assertDefined(server.maxRam)
+      return new UsableCloudSever(hostname, server.maxRam)
+    })
+  )
+
   let now = date.now();
   if (now % WINDOW_SIZE !== 0) {
     await ns.sleep(WINDOW_SIZE - (now % WINDOW_SIZE))
@@ -20,7 +55,7 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   
   map_servers(ns, ns.getServer("home"), usable_servers_tmp, hackale_servers_tmp, [])
   const usable_servers: UsableServer[] = Array.from(usable_servers_tmp)
-    .map((a: Server) => new UsableServer(a, now));
+    .map((a: Server) => new UsableServer(a, now)).concat(cloud_servers);
 
   let hackable_servers = Array.from(hackale_servers_tmp).map((a: Server) => score_hackable_server(ns, a))
   hackable_servers = hackable_servers.sort((a, b) => b.score - a.score);
@@ -58,6 +93,8 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     })
     usable_servers
     .forEach((serv) => serv.removeOutdated(now))
+
+    purchase_cloud(ns, cloud_servers)
 
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)
