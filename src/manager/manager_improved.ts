@@ -2,7 +2,7 @@ import { ServerState, HackableServer, UsableServer, WINDOW_SIZE, HACK_PORTION } 
 import { assert, assertDefined } from "../qol"
 import { schedule_operation } from "./schedule"
 import { map_servers, score_hackable_server } from "./mapping"
-import { UsableCloudSever } from "./cloundServer";
+import { UsableCloudSever } from "./cloudServer";
 
 
 function purchase_cloud(ns: NS, cloud_servers: Array<UsableCloudSever>) {
@@ -14,7 +14,7 @@ function purchase_cloud(ns: NS, cloud_servers: Array<UsableCloudSever>) {
       budget = ns.getPlayer().money
       return res
     })
-    .reduce((a, b) => a && b, true)
+    .reduce((a, b) => a || b, false)
   ) {}
 
 }
