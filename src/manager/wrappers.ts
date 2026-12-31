@@ -2,14 +2,14 @@ import { WINDOW_SIZE } from "./classes"
 import { assert, assertDefined, roundTo } from "../qol";
 import { ANSI } from "../colors";
 import { CloudWrapper } from "./cloud_wrappers";
-import { global } from "./global_wrappers";
+import { global_manager } from "./global_wrappers";
 
 function getRandomInt(max: number, rng: () => number = Math.random) {
   return Math.floor(rng() * max);
 }
 
 function getPercievedTime(random = false) {
-  return (global.current_time) * (WINDOW_SIZE / 2) + (random ? getRandomInt((WINDOW_SIZE / 2) - 1) : 0)
+  return (global_manager.current_time) * (WINDOW_SIZE / 2) + (random ? getRandomInt((WINDOW_SIZE / 2) - 1) : 0)
 }
 
 export interface NSWrapper extends NS {
@@ -25,7 +25,7 @@ export class NSWrapper implements NSWrapper {
 
   updateProcesses() : void {
     this.activeProcesses
-    .filter((a) => a[1] <= global.current_time)
+    .filter((a) => a[1] <= global_manager.current_time)
     .forEach((a) => {
       let host = this.hosts.get(a[4]);
       let target = this.hosts.get(a[6]);
@@ -62,7 +62,7 @@ export class NSWrapper implements NSWrapper {
           target.moneyAvailable = roundTo(Math.min(target_dud.moneyMax, target_dud.moneyAvailable * (1 - 
             (this.formulas.hacking.hackChance(target_dud, this.getPlayer()) * a[5] * this.formulas.hacking.hackPercent(target_dud, this.getPlayer()))
           )), 4)
-          global.current_money += target_dud.moneyAvailable - target.moneyAvailable
+          global_manager.current_money += target_dud.moneyAvailable - target.moneyAvailable
           break
       }
       if(!this.disabled.has('updateProcesses')) {
@@ -75,7 +75,7 @@ export class NSWrapper implements NSWrapper {
       }
     })
 
-    this.activeProcesses = this.activeProcesses.filter((a) => global.current_time < a[1])
+    this.activeProcesses = this.activeProcesses.filter((a) => global_manager.current_time < a[1])
     return
   }
 
@@ -102,10 +102,12 @@ export class NSWrapper implements NSWrapper {
       if (!this.disabled.has('getServer')) {
         ns.print(`getServer: Getting ${host}`)
       }
-      let server = ns.getServer(host);
+      let cloud_tmp = this.cloud.cloudServers.find((a) => a.hostname === host)
+      let server = cloud_tmp !== undefined ? cloud_tmp : ns.getServer(host);
       server = structuredClone(server)
       server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
       server.hackDifficulty = server.baseDifficulty
+      server.ramUsed = 0;
       server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
       return server;
     }
@@ -114,7 +116,7 @@ export class NSWrapper implements NSWrapper {
       if (!this.disabled.has('sleep')) {
         ns.print(`sleep: sleeping ${millis ?? 0}`)
       }
-      global.current_time += Math.ceil((millis ?? 0) / (WINDOW_SIZE / 2)) - 1
+      global_manager.current_time += Math.ceil((millis ?? 0) / (WINDOW_SIZE / 2)) - 1
       return Promise.resolve(true);
     }
 
@@ -125,7 +127,7 @@ export class NSWrapper implements NSWrapper {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
-        ns.print(`exec: Start (global.current_time - 1) * (WINDOW_SIZE / 2)`)
+        ns.print(`exec: Start ${(global_manager.current_time - 1) * (WINDOW_SIZE / 2)}`)
       }
 
       let exec_time = 0;
@@ -133,19 +135,7 @@ export class NSWrapper implements NSWrapper {
       let effect = 0;
       let effect_secuirity = 0;
       const target_server = ns.getServer(String(args[1]));
-      let host_server : Server;
-      if (this.hosts.has(host)) {
-        const tmp = this.hosts.get(host)
-        assertDefined(tmp)
-        host_server = tmp
-      } else {
-        host_server = ns.getServer(host);
-        host_server.ramUsed = 0;
-
-        if (host_server.moneyMax !== undefined) {
-          host_server.moneyAvailable = host_server.moneyMax
-        }
-      }
+      let host_server = this.getServer(host)
 
       const threads = threadOrOptions ?? 1;
       assert(typeof threads === "number", `threas not a number`)
@@ -196,14 +186,14 @@ export class NSWrapper implements NSWrapper {
       + ((exec_time / WINDOW_SIZE - Math.floor(exec_time / WINDOW_SIZE) < 0.5) ? 0 : 1);
       end *= 2
 
-      this.activeProcesses.push([global.current_time - 1, (global.current_time - 1) + end, element, effect, host, threads, String(args[1]), effect_secuirity])
+      this.activeProcesses.push([global_manager.current_time - 1, (global_manager.current_time - 1) + end, element, effect, host, threads, String(args[1]), effect_secuirity])
 
       return 0;
     }
 
     this.getPlayer = () => {
       let player = ns.getPlayer();
-      player.money = global.current_money;
+      player.money = global_manager.current_money;
       return player;
     }
   }
@@ -219,7 +209,7 @@ export class DateWrapper implements DateWrapper {
   private disabledLogs = false;
 
   constructor(ns: NSWrapper, limit = 10000) {
-    global.current_time = 0;
+    global_manager.current_time = 0;
     this.ns = ns;
     this.limit = limit
   }
@@ -229,16 +219,16 @@ export class DateWrapper implements DateWrapper {
   }
 
   now() : number {
-    if(global.current_time >= this.limit) {
+    if(global_manager.current_time >= this.limit) {
       throw new Error('Forceful shutdown to avoid infinite loop')
     }
 
     const result = getPercievedTime(true)
-    global.current_time++;
+    global_manager.current_time++;
     this.ns.updateProcesses();
 
     if(!this.disabledLogs) {
-      this.ns.print(`now: Percieved time ${result} current internal time ${global.current_time}`)
+      this.ns.print(`now: Percieved time ${result} current internal time ${global_manager.current_time}`)
     }
     
     return result;
