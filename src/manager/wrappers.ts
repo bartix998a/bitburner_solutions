@@ -23,6 +23,8 @@ export class NSWrapper implements NSWrapper {
   rng :() => number = Math.random
   cloud: CloudWrapper;
 
+  private getServerNoClone: (host? :string) => Server & {isOnline?: boolean;};
+
   updateProcesses() : void {
     this.activeProcesses
     .filter((a) => a[1] <= global_manager.current_time)
@@ -94,22 +96,25 @@ export class NSWrapper implements NSWrapper {
       }
     }
 
+    this.getServerNoClone = (host? :string) => {
+      if (!this.disabled.has('getServer')) {
+        ns.print(`getServer: Getting ${host}`)
+      }
+      let cloud_tmp = this.cloud.cloudServers.find((a) => a.hostname === host)
+      let server = cloud_tmp !== undefined ? cloud_tmp : structuredClone(ns.getServer(host));
+      server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
+      server.hackDifficulty = server.baseDifficulty
+      server.ramUsed = 0;
+      server = this.hosts.getOrInsert(server.hostname, cloud_tmp === undefined ? structuredClone(server) : cloud_tmp);
+      return server;
+    }
+
     /** 
      * @param host - the hostname of the server object shich should be returned. 
      * @returns Server object with hostname. Guaranteed to be a deep copy of the object monitored inside NSWrapper
     */
     this.getServer = (host? :string) => {
-      if (!this.disabled.has('getServer')) {
-        ns.print(`getServer: Getting ${host}`)
-      }
-      let cloud_tmp = this.cloud.cloudServers.find((a) => a.hostname === host)
-      let server = cloud_tmp !== undefined ? cloud_tmp : ns.getServer(host);
-      server = structuredClone(server)
-      server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
-      server.hackDifficulty = server.baseDifficulty
-      server.ramUsed = 0;
-      server = this.hosts.getOrInsert(server.hostname, structuredClone(server));
-      return server;
+      return structuredClone(this.getServerNoClone(host));
     }
 
     this.sleep = (millis?) => {
@@ -135,7 +140,7 @@ export class NSWrapper implements NSWrapper {
       let effect = 0;
       let effect_secuirity = 0;
       const target_server = ns.getServer(String(args[1]));
-      let host_server = this.getServer(host)
+      let host_server = this.getServerNoClone(host)
 
       const threads = threadOrOptions ?? 1;
       assert(typeof threads === "number", `threas not a number`)
