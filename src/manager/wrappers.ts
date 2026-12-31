@@ -67,7 +67,7 @@ export class NSWrapper implements NSWrapper {
           global_manager.current_money += target_dud.moneyAvailable - target.moneyAvailable
           break
       }
-      if(!this.disabled.has('updateProcesses') && host.hostname === '5') {
+      if(!this.disabled.has('updateProcesses')) {
         this.print(`\nFinishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.white}threads ${a[5]}${ANSI.reset} ` + 
           `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
           `on ${ANSI.cyan}${host.hostname} targeting ${target?.hostname}${ANSI.reset}\n` +
@@ -136,7 +136,7 @@ export class NSWrapper implements NSWrapper {
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
 
-      if (!this.disabled.has('exec') && host === '5') {
+      if (!this.disabled.has('exec')) {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)

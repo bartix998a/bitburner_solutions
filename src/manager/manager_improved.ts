@@ -5,6 +5,8 @@ import { map_servers, score_hackable_server } from "./mapping"
 import { UsableCloudSever } from "./cloudServer";
 
 
+const HACKING_SCRIPT = '/manager/hack.js'
+
 function purchase_cloud(ns: NS, cloud_servers: Array<UsableCloudSever>) {
   let budget = ns.getPlayer().money
   while (
@@ -58,6 +60,8 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
   const usable_servers: UsableServer[] = Array.from(usable_servers_tmp)
     .map((a: Server) => new UsableServer(a, now)).concat(cloud_servers);
 
+  usable_servers.forEach((a) => {ns.scp(HACKING_SCRIPT, a.hostname)})
+
   let hackable_servers = Array.from(hackale_servers_tmp).map((a: Server) => score_hackable_server(ns, a))
   hackable_servers = hackable_servers.sort((a, b) => b.score - a.score);
   let scheduled_hacks: [start_time: number, host: string, threads: number, args: ScriptArg[]][] = [];
@@ -76,7 +80,7 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     scheduled_hacks.slice(0, to_execute_idx + 1).forEach(
       (a) => {
         try {
-          ns.exec("hack.js", a[1], a[2], ...a[3])
+          ns.exec(HACKING_SCRIPT, a[1], a[2], ...a[3])
         } catch (error) {
           ns.print(`now: ${now}`)
           throw error
@@ -95,9 +99,9 @@ export async function manage(ns: NS, date: DateConstructor) :Promise<void> {
     usable_servers
     .forEach((serv) => serv.removeOutdated(now))
 
-    if (now % (100 * WINDOW_SIZE) === 0){
-      purchase_cloud(ns, cloud_servers)
-    }
+    // if (now % (100 * WINDOW_SIZE) === 0){
+    //   purchase_cloud(ns, cloud_servers)
+    // }
 
     const now_tmp = date.now()
     assert(now_tmp - now < WINDOW_SIZE, `Scheduling took too long, exec time ${now_tmp - now}, current time ${now_tmp},  window_start ${now}`)

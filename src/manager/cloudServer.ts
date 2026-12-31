@@ -18,6 +18,10 @@ export class CloudServer implements Server {
     purchasedByPlayer: boolean = true;
     numOpenPortsRequired = 5;
     openPortCount = 5;
+    moneyAvailable = 0
+    moneyMax = 0
+    hackDifficulty = 1
+    baseDifficulty = 1
 
     constructor(hostname: string, maxRam: number) {
         assert(Number.isInteger(maxRam) && (isPowerOfTwo(maxRam) || maxRam === 0))
@@ -49,16 +53,18 @@ export class UsableCloudSever extends UsableServer {
                 break
             default:
                 cost = ns.cloud.getServerUpgradeCost(this.hostname, 2 * this.maxRam)
-                upgrader = () => {ns.cloud.upgradeServer(this.hostname, this.maxRam)}
+                upgrader = () => {ns.cloud.upgradeServer(this.hostname, 2 * this.maxRam)}
                 break
         }
 
         if (cost > budget) {return false;}
 
         upgrader()
-        this.ramTimestamps.forEach((a) => {a.ramAvailable += this.maxRam})
-        this.ramTimestampsBackup.forEach((a) => {a.ramAvailable += this.maxRam})
+        let offset = this.maxRam === 0 ? 2 : 0
+        this.ramTimestamps.forEach((a) => {a.ramAvailable += this.maxRam + offset})
+        this.ramTimestampsBackup.forEach((a) => {a.ramAvailable += this.maxRam + offset})
         this.maxRam *= 2;
+        this.maxRam += offset
         return true;
     }
 }
