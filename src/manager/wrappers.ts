@@ -67,13 +67,14 @@ export class NSWrapper implements NSWrapper {
           global_manager.current_money += target_dud.moneyAvailable - target.moneyAvailable
           break
       }
-      if(!this.disabled.has('updateProcesses')) {
+      if(!this.disabled.has('updateProcesses') && host.hostname === '5') {
         this.print(`\nFinishing process ${ANSI.magenta}${a[2]}${ANSI.reset} ${ANSI.white}threads ${a[5]}${ANSI.reset} ` + 
           `running from ${ANSI.red}${a[0] * WINDOW_SIZE / 2} to ${a[1] * WINDOW_SIZE / 2}${ANSI.reset} ` + 
           `on ${ANSI.cyan}${host.hostname} targeting ${target?.hostname}${ANSI.reset}\n` +
           `results:\n` + 
           `hack diffculty ${ANSI.white}${target.hackDifficulty}${ANSI.reset}, min difficulty ${ANSI.white}${target.minDifficulty}${ANSI.reset}\n` +
-          `money available ${ANSI.white}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.white}${target.moneyMax}${ANSI.reset}\n`)
+          `money available ${ANSI.white}${target.moneyAvailable}${ANSI.reset}, max money ${ANSI.white}${target.moneyMax}${ANSI.reset}\n` + 
+          `${host.hostname} ram used ${host.ramUsed}, max ram ${host.maxRam}`)
       }
     })
 
@@ -101,11 +102,18 @@ export class NSWrapper implements NSWrapper {
         ns.print(`getServer: Getting ${host}`)
       }
       let cloud_tmp = this.cloud.cloudServers.find((a) => a.hostname === host)
-      let server = cloud_tmp !== undefined ? cloud_tmp : structuredClone(ns.getServer(host));
-      server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
-      server.hackDifficulty = server.baseDifficulty
-      server.ramUsed = 0;
-      server = this.hosts.getOrInsert(server.hostname, cloud_tmp === undefined ? structuredClone(server) : cloud_tmp);
+      let server: Server & {isOnline?: boolean;}
+
+      if (cloud_tmp === undefined) {
+        server = structuredClone(ns.getServer(host))
+        server.moneyAvailable = server.moneyMax !== undefined ? this.rng() * server.moneyMax : undefined
+        server.hackDifficulty = server.baseDifficulty
+        server.ramUsed = 0;
+      } else {
+        server = cloud_tmp
+      }
+      
+      server = this.hosts.getOrInsert(server.hostname, server);
       return server;
     }
 
@@ -128,7 +136,7 @@ export class NSWrapper implements NSWrapper {
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
 
-      if (!this.disabled.has('exec')) {
+      if (!this.disabled.has('exec') && host === '5') {
         ns.print(`exec: Creating  ${script} on host ${host}`);
         ns.print(`exec: threads ${threadOrOptions}`)
         ns.print(`exec: Args ${args.map((a) => String(a)).reduce((a,b) => a + " " + b)}`)
