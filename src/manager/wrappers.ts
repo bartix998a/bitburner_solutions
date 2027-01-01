@@ -133,6 +133,8 @@ export class NSWrapper implements NSWrapper {
       return Promise.resolve(true);
     }
 
+    this.scp = () => true
+
     // We assume that we only call 2GB scripts, may redo for some other testing setups
     this.exec = (script: string, host: string, threadOrOptions?: number | RunOptions, ...args: ScriptArg[]) => {
 
